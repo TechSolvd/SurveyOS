@@ -1,3 +1,4 @@
+import { Documents } from "./Documents";
 import { Research } from "./Research";
 import { Billing, financial, Lifecycle } from "./Billing";
 import { Schedule } from "./Schedule";
@@ -472,6 +473,7 @@ export function Workspace({ id, user }: { id: number; user: User }) {
         </details>
       )}
       <Schedule p={p} user={user} />
+      <Documents path={path} user={user} />
       {p.started && <Research path={path} site={s} />}
       <details open={p.stage === "Proposed"}>
         <summary>Proposals and change orders</summary>

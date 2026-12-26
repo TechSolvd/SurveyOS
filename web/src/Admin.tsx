@@ -1,3 +1,4 @@
+import { Storage } from "./Documents";
 import { useState } from "react";
 import { Checks, Choice, Form, Pick, useRows, type Option, type User } from "./ui";
 type Role = Option & {
@@ -28,6 +29,7 @@ export function Application() {
   const [identity] = useRows<{ issuer: string; client: string; revision: number }>("identity");
   return (
     <>
+      <Storage />
       <h2>Roles and permissions</h2>
       <nav>
         <button onClick={() => select(0)}>New role</button>

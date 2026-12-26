@@ -1,3 +1,4 @@
+import { Documents } from "./Documents";
 import { useState } from "react";
 import { Form, Choice, useRows, type User } from "./ui";
 import type { Project } from "./Work";
@@ -81,6 +82,7 @@ export function Billing({ user, project }: { user: User; project?: number }) {
               <summary>
                 {a.number} · {a.name} · {a.customer}
               </summary>
+              <Documents path={path} user={user} billingOnly />
               {a.invoices?.map((i) => (
                 <article key={i.id + "-" + i.revision}>
                   <h2>

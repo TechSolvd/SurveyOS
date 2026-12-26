@@ -141,6 +141,10 @@ func (s server) handle(permission string, fn endpoint) http.HandlerFunc {
 			report(w, err)
 			return
 		}
+		if file, ok := result.(attachment); ok {
+			file.write(w)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(result)
 	}
@@ -191,6 +195,7 @@ func (s server) routes() http.Handler {
 		s.workRoutes(r)
 		s.billingRoutes(r)
 		s.researchRoutes(r)
+		s.documentRoutes(r)
 		r.Post("/projects/{id}/stage", s.handle("operations", save(transition)))
 	})
 	r.Handle("/*", http.FileServer(http.Dir("../web/dist")))
