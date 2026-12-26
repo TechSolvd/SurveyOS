@@ -1,3 +1,4 @@
+import { Board, Intake, Workspace } from "./Work";
 import { Component, type ReactNode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -23,6 +24,7 @@ class Failure extends Component<{ children: ReactNode }> {
 function App() {
   const { data: user, error } = useData<User>("me");
   const [page, show] = useState("Dashboard");
+  const [project, setProject] = useState(0);
   if (error)
     return (
       <main>
@@ -33,6 +35,16 @@ function App() {
   if (!user) return <main>Loading…</main>;
   const can = (code: string) => user.Admin || user.Permissions.includes(code);
   const pages: Record<string, ReactNode> = { Dashboard: <p>Welcome, {user.Name}</p> };
+  function open(id: number) {
+    setProject(id);
+    show("Project");
+    void api("projects/" + id + "/view", "{}").catch(() => {});
+  }
+  if (can("operations")) {
+    pages["Clients & intake"] = <Intake user={user} open={open} />;
+    pages["Job board"] = <Board open={open} />;
+    if (project) pages.Project = <Workspace key={project} id={project} user={user} />;
+  }
   if (["company", "employees", "hr"].some(can)) pages["Company Admin"] = <Company user={user} />;
   if (user.Admin) pages["Application Admin"] = <Application />;
   return (

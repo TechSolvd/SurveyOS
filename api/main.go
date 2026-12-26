@@ -186,6 +186,8 @@ func (s server) routes() http.Handler {
 		r.Get("/me", s.handle("", func(q request) (any, error) { return q.user, nil }))
 		r.Post("/logout", s.handle("", func(q request) (any, error) { return nil, q.exec("delete from sessions where employee=$1", q.ID) }))
 		s.adminRoutes(r)
+		s.intakeRoutes(r)
+		s.proposalRoutes(r)
 	})
 	r.Handle("/*", http.FileServer(http.Dir("../web/dist")))
 	return r

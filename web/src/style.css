@@ -66,3 +66,12 @@ fieldset label {
 footer {
   @apply border-t border-slate-100 pt-4 text-sm;
 }
+summary {
+  @apply cursor-pointer text-lg font-semibold py-3 border-b border-slate-200;
+}
+main nav {
+  @apply my-3;
+}
+article p {
+  @apply mt-2;
+}

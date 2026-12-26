@@ -71,7 +71,11 @@ export function Form({ path, children, initial, label = "Save", done }: FormProp
       else if (field.type === "checkbox") values[name] = (field as HTMLInputElement).checked;
       else if (field.type === "number" || field.dataset.number)
         values[name] = field.value === "" ? null : Number(field.value);
-      else values[name] = field.value;
+      else
+        values[name] =
+          field.value === "" && (field.type === "date" || field.dataset.nullable)
+            ? null
+            : field.value;
     }
     const body = JSON.stringify(values);
     const key = retry.body === body ? retry.key : crypto.randomUUID();
