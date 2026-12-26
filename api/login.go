@@ -40,7 +40,7 @@ func (s server) bootstrap(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 	_, err = tx.Exec(ctx, "insert into identity_config(issuer,client,secret) values($1,$2,$3)", issuer, client, s.vault().Seal(nil, nil, []byte(secret), []byte("oidc")))
 	if err != nil {
 		return err
@@ -86,13 +86,13 @@ func (s server) login(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	p, err := s.provider(ctx)
 	if err != nil {
-		http.Error(w, "Identity provider unavailable", 503)
+		http.Error(w, "Identity provider unavailable", http.StatusServiceUnavailable)
 		return
 	}
 	verifier := oauth2.GenerateVerifier()
 	cookie(w, "login", verifier, 600)
 	state := base64.RawURLEncoding.EncodeToString(digest("state" + verifier))
-	http.Redirect(w, r, p.AuthCodeURL(state, oauth2.S256ChallengeOption(verifier), oidc.Nonce(state)), 302)
+	http.Redirect(w, r, p.AuthCodeURL(state, oauth2.S256ChallengeOption(verifier), oidc.Nonce(state)), http.StatusFound)
 }
 
 func (s server) callback(w http.ResponseWriter, r *http.Request) {
@@ -138,5 +138,5 @@ func (s server) callback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cookie(w, "survey", session, 28800)
-	http.Redirect(w, r, "/", 303)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

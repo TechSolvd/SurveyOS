@@ -1,3 +1,4 @@
+import { nextStages } from "./workflow";
 import { Documents } from "./Documents";
 import { useState } from "react";
 import { Form, Choice, useRows, type User } from "./ui";
@@ -170,23 +171,7 @@ export function Performance() {
 }
 export function Lifecycle({ p }: { p: Project }) {
   if (!p.started) return null;
-  const options = p.archived
-    ? ["Restore"]
-    : p.held
-      ? ["Resume", "Cancelled"]
-      : ["Completed", "Cancelled"].includes(p.stage)
-        ? ["Archive"]
-        : [
-            "Research",
-            "Fieldwork",
-            "Drafting",
-            "Review",
-            "Rework",
-            "Delivery",
-            "Hold",
-            "Completed",
-            "Cancelled",
-          ].filter((s) => s !== p.stage);
+  const options = nextStages(p);
   return (
     <Form
       key={p.revision}

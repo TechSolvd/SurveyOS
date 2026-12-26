@@ -209,7 +209,7 @@ func (s server) download(q request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer obj.Close()
+	defer func() { _ = obj.Close() }()
 	data, err := io.ReadAll(io.LimitReader(obj, fileLimit+1))
 	sum := sha256.Sum256(data)
 	if err != nil || !bytes.Equal(sum[:], checksum) || !validFile(name, data) {

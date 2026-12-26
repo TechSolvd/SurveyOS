@@ -80,7 +80,7 @@ func TestRollover(t *testing.T) {
 	f := setup(t)
 	tx, err := f.db.Begin(t.Context())
 	require.NoError(t, err)
-	defer tx.Rollback(t.Context())
+	defer func() { _ = tx.Rollback(t.Context()) }()
 	for i, year := range []int{2098, 2098, 2099} {
 		var number string
 		require.NoError(t, tx.QueryRow(t.Context(), "select next_number(make_date($1,1,1))", year).Scan(&number))

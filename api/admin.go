@@ -3,6 +3,8 @@ package main
 import (
 	"time"
 
+	"github.com/TechSolvd/SurveyOS/api/internal/access"
+
 	"github.com/go-chi/chi/v5"
 )
 
@@ -58,6 +60,16 @@ func employee(q request, f employeeForm) (int, error) {
 	}
 	if !q.Admin && (privileged || q.ID == f.ID) {
 		return 0, forbidden
+	}
+	if !q.Admin {
+		// Delegated employee managers cannot use a second identity to expand their access.
+		allowed, err := access.New(q.tx).MayManageRole(q, access.MayManageRoleParams{Actor: int32(q.ID), Target: int32(f.Role)})
+		if err != nil {
+			return 0, err
+		}
+		if !allowed {
+			return 0, forbidden
+		}
 	}
 	var id int
 	if f.ID == 0 {
@@ -152,6 +164,7 @@ func (s server) adminRoutes(r chi.Router) {
 		err := q.row("update company set name=$1,contact=$2,business=$3,revision=revision+1 where revision=$4 returning revision", f.Name, f.Contact, f.Business, f.Revision).Scan(&rev)
 		return rev, err
 	})))
+	r.Get("/hr/staff", s.handle("hr", func(q request) (any, error) { return q.list("select id,name from employees order by name") }))
 	r.Get("/hr", s.handle("hr", func(q request) (any, error) {
 		return q.list("select hr.*,e.name from hr join employees e on e.id=employee order by recorded desc")
 	}))

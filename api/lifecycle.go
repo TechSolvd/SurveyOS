@@ -2,10 +2,7 @@ package main
 
 import "slices"
 
-type transitionForm struct {
-	Revision int
-	Stage    string
-}
+type transitionForm = Transition
 
 func transition(q request, f transitionForm) (int, error) {
 	p, err := q.project()

@@ -102,6 +102,7 @@ export function Company({ user }: { user: User }) {
   const offices = useRows<Office>("offices");
   const employees = useRows<Employee>("employees", can("employees"));
   const roles = useRows<Role>("roles", can("employees"));
+  const staff = useRows("hr/staff", can("hr"));
   const records = useRows<{ id: number; name: string; recorded: string; note: string }>(
     "hr",
     can("hr"),
@@ -222,7 +223,7 @@ export function Company({ user }: { user: User }) {
         <>
           <h2>HR records</h2>
           <Form path="hr">
-            <Pick name="employee" label="Employee" options={employees} />
+            <Pick name="employee" label="Employee" options={staff} />
             <label>
               Recorded
               <input name="recorded" type="date" required />

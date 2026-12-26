@@ -1,0 +1,71 @@
+openapi: 3.0.3
+info:
+  title: SurveyOS employee API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+security:
+  - employee: []
+paths:
+  /me:
+    get:
+      operationId: currentEmployee
+      responses:
+        '200':
+          description: Current effective access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeAccess'
+        '401':
+          description: Sign in again
+  /projects/{id}/stage:
+    post:
+      operationId: changeStage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transition'
+      responses:
+        '200':
+          description: Project ID
+          content:
+            application/json:
+              schema: {type: integer}
+        '409':
+          description: Stale project or unavailable transition
+        '422':
+          description: Outstanding work or billing
+components:
+  securitySchemes:
+    employee:
+      type: apiKey
+      in: cookie
+      name: __Host-survey
+  schemas:
+    EmployeeAccess:
+      type: object
+      required: [ID, Name, Admin, Permissions, Offices]
+      properties:
+        ID: {type: integer, x-go-name: ID}
+        Name: {type: string}
+        Admin: {type: boolean}
+        Permissions: {type: array, items: {type: string}}
+        Offices: {type: array, items: {type: integer}}
+    Transition:
+      type: object
+      required: [revision, stage]
+      properties:
+        revision: {type: integer}
+        stage: {type: string}

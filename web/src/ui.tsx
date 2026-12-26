@@ -1,3 +1,4 @@
+import { Button } from "./Button";
 import { useState, type ReactNode, type FormEvent } from "react";
 import { QueryClient, useQuery } from "@tanstack/react-query";
 
@@ -99,7 +100,7 @@ export function Form({ path, children, initial, label = "Save", done }: FormProp
     <form onSubmit={submit}>
       {children}
       <footer>
-        <button disabled={busy}>{busy ? "Saving…" : label}</button>
+        <Button disabled={busy}>{busy ? "Saving…" : label}</Button>
         <span role="status">{message}</span>
       </footer>
     </form>

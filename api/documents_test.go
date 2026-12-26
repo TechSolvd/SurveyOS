@@ -28,7 +28,7 @@ func TestDocuments(t *testing.T) {
 	f.call(f.manager, path+"documents/"+strconv.Itoa(file), nil, 403)
 	tx, err := f.db.Begin(t.Context())
 	require.NoError(t, err)
-	defer tx.Rollback(t.Context())
+	defer func() { _ = tx.Rollback(t.Context()) }()
 	_, err = tx.Exec(t.Context(), "update storage set active=(id=$1)", current)
 	require.NoError(t, err)
 	var provider int

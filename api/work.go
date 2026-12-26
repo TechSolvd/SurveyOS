@@ -74,7 +74,7 @@ func task(q request, f taskForm) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if !p.active() && !(p.Held && f.ID != 0 && f.Status == "Cancelled") {
+	if !p.active() && (!p.Held || f.ID == 0 || f.Status != "Cancelled") {
 		return 0, invalid("Production paused or closed.")
 	}
 	if f.ID == 0 {
@@ -97,7 +97,7 @@ func visit(q request, f visitForm) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if !p.active() && !(p.Held && f.ID != 0 && f.Status == "Cancelled") {
+	if !p.active() && (!p.Held || f.ID == 0 || f.Status != "Cancelled") {
 		return 0, invalid("Production paused or closed.")
 	}
 	if f.ID == 0 {

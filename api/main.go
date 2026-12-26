@@ -5,13 +5,14 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"log"
 	"net/http"
 	"os"
 	"slices"
 	"time"
+
+	"github.com/TechSolvd/SurveyOS/api/internal/access"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
@@ -24,13 +25,7 @@ type server struct {
 	origin string
 	key    []byte
 }
-type user struct {
-	ID          int
-	Name        string
-	Admin       bool
-	Permissions []string
-	Offices     []int
-}
+type user EmployeeAccess
 
 func (u user) can(code string) bool {
 	return u.Admin || code == "" || slices.Contains(u.Permissions, code)
@@ -109,25 +104,26 @@ func (s server) handle(permission string, fn endpoint) http.HandlerFunc {
 			report(w, err)
 			return
 		}
-		defer tx.Rollback(r.Context())
+		defer func() { _ = tx.Rollback(r.Context()) }()
 		q := request{Context: r.Context(), tx: tx, r: r}
 		cookie, err := r.Cookie("__Host-survey")
 		if err != nil {
-			http.Error(w, "Sign in", 401)
+			http.Error(w, "Sign in", http.StatusUnauthorized)
 			return
 		}
 		// Read current grants and memberships instead of storing access in the cookie.
-		err = q.row(`select e.id,e.name,r.privileged,array(select code from grants where role_id=r.id),
- array(select office from memberships where employee=e.id)
- from sessions s join employees e on e.id=s.employee join roles r on r.id=e.role_id
- where digest=$1 and expires>now() and e.active and r.active`, digest(cookie.Value)).Scan(&q.ID, &q.Name, &q.Admin, &q.Permissions, &q.Offices)
+		current, err := access.New(tx).EffectiveAccess(q, digest(cookie.Value))
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
-				http.Error(w, "Sign in", 401)
+				http.Error(w, "Sign in", http.StatusUnauthorized)
 			} else {
 				report(w, err)
 			}
 			return
+		}
+		q.user = user{ID: int(current.ID), Name: current.Name, Admin: current.Privileged, Permissions: current.Permissions, Offices: make([]int, len(current.Offices))}
+		for i, id := range current.Offices {
+			q.Offices[i] = int(id)
 		}
 		if !q.can(permission) {
 			report(w, forbidden)
@@ -215,7 +211,7 @@ func main() {
 	}
 	if len(os.Args) == 2 && os.Args[1] == "bootstrap" {
 		if err = s.bootstrap(ctx); err != nil {
-			log.Fatal(fmt.Sprintf("Bootstrap failed (%T)", err))
+			log.Fatalf("Bootstrap failed (%T)", err)
 		}
 		return
 	}

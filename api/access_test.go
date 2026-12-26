@@ -103,7 +103,7 @@ func TestLastAdministrator(t *testing.T) {
 	f := setup(t)
 	tx, err := f.db.Begin(t.Context())
 	require.NoError(t, err)
-	defer tx.Rollback(t.Context())
+	defer func() { _ = tx.Rollback(t.Context()) }()
 	q := request{Context: t.Context(), tx: tx, user: user{ID: f.adminID, Admin: true}}
 	require.NoError(t, q.exec("update employees set active=false where id<>$1", f.adminID))
 	_, err = employee(q, employeeForm{ID: f.adminID, Revision: 1, Role: 3, Subject: token(), Title: "IT", Name: "Test", Active: true})

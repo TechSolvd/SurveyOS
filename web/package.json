@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vp dev",
     "build": "tsc --noEmit && vp build",
-    "test": "vitest run --maxWorkers=1",
+    "test": "vitest run src --maxWorkers=1",
     "e2e": "playwright test --workers=1"
   },
   "dependencies": {
