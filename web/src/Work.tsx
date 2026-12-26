@@ -1,3 +1,4 @@
+import { Billing, financial, Lifecycle } from "./Billing";
 import { Schedule } from "./Schedule";
 import { useState } from "react";
 import { Form, Pick, Choice, useRows, type Option, type User } from "./ui";
@@ -462,6 +463,13 @@ export function Workspace({ id, user }: { id: number; user: User }) {
         <summary>Property details</summary>
         <SiteEditor site={s} client={c.id} done={() => {}} />
       </details>
+      <Lifecycle p={p} />
+      {financial(user) && (
+        <details>
+          <summary>Billing</summary>
+          <Billing project={p.id} user={user} />
+        </details>
+      )}
       <Schedule p={p} user={user} />
       <details open={p.stage === "Proposed"}>
         <summary>Proposals and change orders</summary>

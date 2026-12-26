@@ -1,3 +1,4 @@
+import { Billing, financial, Performance } from "./Billing";
 import { Dashboard } from "./Schedule";
 import { Board, Intake, Workspace } from "./Work";
 import { Component, type ReactNode, useState } from "react";
@@ -48,6 +49,8 @@ function App() {
     if (project) pages.Project = <Workspace key={project} id={project} user={user} />;
   }
   if (["company", "employees", "hr"].some(can)) pages["Company Admin"] = <Company user={user} />;
+  if (financial(user)) pages.Billing = <Billing user={user} />;
+  if (can("performance")) pages.Performance = <Performance />;
   if (user.Admin) pages["Application Admin"] = <Application />;
   return (
     <>

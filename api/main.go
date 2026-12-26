@@ -189,6 +189,8 @@ func (s server) routes() http.Handler {
 		s.intakeRoutes(r)
 		s.proposalRoutes(r)
 		s.workRoutes(r)
+		s.billingRoutes(r)
+		r.Post("/projects/{id}/stage", s.handle("operations", save(transition)))
 	})
 	r.Handle("/*", http.FileServer(http.Dir("../web/dist")))
 	return r

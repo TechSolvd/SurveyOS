@@ -28,6 +28,9 @@ type termsForm struct {
 }
 
 func terms(q request, f termsForm) (int, error) {
+	if !usd.MatchString(f.Fee) {
+		return 0, invalid("Enter a USD fee.")
+	}
 	p, err := q.project()
 	if err != nil {
 		return 0, err
