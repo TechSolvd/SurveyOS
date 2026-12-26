@@ -92,3 +92,20 @@ test("a SuperUser creates a role and sees its effective grants", async ({ page }
   });
   expect(role?.permissions).toEqual(["accounting"]);
 });
+
+test("company and application controls follow the signed-in role", async ({ page }) => {
+  await signIn(page, "MANAGER");
+  await page.getByRole("link", { name: "Company Admin" }).click();
+  await expect(page.getByRole("button", { name: "Save employee" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Application Admin" })).toHaveCount(0);
+});
+test("SuperUser edits a role through Application Admin", async ({ page }) => {
+  await signIn(page, "ADMIN");
+  await page.getByRole("link", { name: "Application Admin" }).click();
+  const name = "Accounts " + Date.now();
+  await page.getByLabel("Role name").fill(name);
+  await page.getByLabel("accounting", { exact: true }).check();
+  await page.getByRole("button", { name: "Save role" }).click();
+  await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+  await expect(page.getByLabel("accounting", { exact: true })).toBeChecked();
+});
