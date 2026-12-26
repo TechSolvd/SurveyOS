@@ -1,3 +1,4 @@
+import { Schedule } from "./Schedule";
 import { useState } from "react";
 import { Form, Pick, Choice, useRows, type Option, type User } from "./ui";
 
@@ -461,6 +462,7 @@ export function Workspace({ id, user }: { id: number; user: User }) {
         <summary>Property details</summary>
         <SiteEditor site={s} client={c.id} done={() => {}} />
       </details>
+      <Schedule p={p} user={user} />
       <details open={p.stage === "Proposed"}>
         <summary>Proposals and change orders</summary>
         {proposals.map((a) => (

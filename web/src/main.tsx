@@ -1,3 +1,4 @@
+import { Dashboard } from "./Schedule";
 import { Board, Intake, Workspace } from "./Work";
 import { Component, type ReactNode, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -41,6 +42,7 @@ function App() {
     void api("projects/" + id + "/view", "{}").catch(() => {});
   }
   if (can("operations")) {
+    pages.Dashboard = <Dashboard user={user} open={open} />;
     pages["Clients & intake"] = <Intake user={user} open={open} />;
     pages["Job board"] = <Board open={open} />;
     if (project) pages.Project = <Workspace key={project} id={project} user={user} />;
