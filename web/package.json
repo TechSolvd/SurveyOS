@@ -1,0 +1,32 @@
+{
+  "name": "surveyos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "tsc --noEmit && vp build",
+    "test": "vitest run --maxWorkers=1",
+    "e2e": "playwright test --workers=1"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "^1.5.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.9",
+    "class-variance-authority": "^0.7.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "typescript": "^7.1.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vite-plus": "^1.12.0",
+    "vitest": "^5.1.2"
+  }
+}
