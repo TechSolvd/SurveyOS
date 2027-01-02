@@ -6,8 +6,8 @@ The React frontend calls one Go API backed by PostgreSQL 19.
 ## Vultr demo
 
 The demo runs at `https://surveyos.techsolvd.com`. Traefik serves HTTPS and
-routes the website and API to the same slot. Blue and green each run Nginx
-with the React build and one Go API. Both use the existing PostgreSQL 19
+routes requests to one SurveyOS container in the active slot. Go serves the
+compiled React frontend and API. Blue and green share the PostgreSQL 19
 volume and optional shared ClamAV service. Switching slots leaves data in place.
 
 ### Prepare the host once
@@ -18,7 +18,7 @@ volume and optional shared ClamAV service. Switching slots leaves data in place.
   Doppler CLI and Git with SHA-256 support. Use a clean checkout of `main`.
   Run `sudo install -d -o "$(id -u)" -g "$(id -g)" /var/lib/surveyos /var/lib/surveyos/routes`
   as the deployment user. This directory persists across releases.
-- Sign in to `ghcr.io` with read access to the two private packages. Give
+- Sign in to `ghcr.io` with read access to the private SurveyOS package. Give
   the deployment user a Doppler service token scoped to `surveyos/stg`.
   Keep credentials outside Git. Run all commands from the repository root.
 - In Doppler set `ACME_EMAIL` for Let's Encrypt, `PGPASSWORD`, a persistent
@@ -35,9 +35,9 @@ volume and optional shared ClamAV service. Switching slots leaves data in place.
 
 ### Publish and launch
 
-Pull requests to `main` test both images and the blue/green switch. After
-merging, run **Actions → SurveyOS images → Run workflow** on `main`. The
-workflow publishes the tested API and web images to GHCR tagged with the
+Pull requests to `main` test the application image and the blue/green switch. After
+merging, run **Actions → SurveyOS image → Run workflow** on `main`. The
+workflow publishes one tested image to `ghcr.io/techsolvd/surveyos` tagged with the
 full commit SHA. Traffic changes only on the host.
 
 On the first deployment, use an empty database. Set the four temporary
@@ -62,8 +62,8 @@ just deploy status
 ```
 
 Check sign-in, work board access and sign-out in a browser. Test uploads if
-storage is configured. For logs use `docker logs surveyos-blue-api` and
-`docker logs surveyos-blue-web` with the active color.
+storage is configured. For logs use `docker logs surveyos-blue` or
+`docker logs surveyos-green` for the active slot.
 
 ### Updates and rollback
 
@@ -73,7 +73,7 @@ blue active, use `just deploy pull`. Back up PostgreSQL before running
 `just deploy stage green`. Check its status before `just deploy switch green`.
 Reverse the colors for the following release.
 
-The switch checks both containers and the database, replaces the Traefik
+The switch checks the candidate container and the database, replaces the Traefik
 route atomically and verifies HTTPS for the page and API. If verification
 fails it restores the previous route. To roll back manually while the prior
 slot is still running, use `just deploy switch blue`. This does not undo

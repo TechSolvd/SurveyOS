@@ -30,14 +30,10 @@ write_route() {
 }
 
 check_slot() {
-  local name revision
-  for name in api web; do
-    [[ $(docker inspect -f '{{.State.Health.Status}}' "surveyos-$SLOT-$name") == healthy ]] ||
-      fail "$SLOT $name is unavailable."
-  done
-  revision=$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "surveyos-$SLOT-api")
-  [[ $revision =~ ^[a-f0-9]{64}$ && $revision == "$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "surveyos-$SLOT-web")" ]] ||
-    fail "API and web revisions do not match."
+  local revision
+  [[ $(docker inspect -f '{{.State.Health.Status}}' "surveyos-$SLOT") == healthy ]] ||
+    fail "$SLOT is unavailable."
+  revision=$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "surveyos-$SLOT")
   if [[ $action == stage && $revision != "$RELEASE" ]]; then
     fail "Unexpected image revision."
   fi
@@ -70,12 +66,12 @@ case "$action" in
     "${app[@]}" pull
     ;;
   migrate)
-    "${app[@]}" run --pull never --rm --no-deps --entrypoint goose api \
+    "${app[@]}" run --pull never --rm --no-deps --entrypoint goose app \
       -dir migrations postgres 'postgres://surveyos@db:5432/surveyos?sslmode=disable' up
     ;;
   bootstrap)
     "${app[@]}" run --pull never --rm --no-deps -e BOOTSTRAP_SUBJECT -e BOOTSTRAP_NAME \
-      -e BOOTSTRAP_INITIALS -e BOOTSTRAP_EMAIL api bootstrap
+      -e BOOTSTRAP_INITIALS -e BOOTSTRAP_EMAIL app bootstrap
     ;;
   stage)
     [[ -n ${2:-} && $SLOT != "$active" ]] || fail "Specify the inactive slot. Active: $active"

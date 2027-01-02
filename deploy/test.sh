@@ -5,11 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 RELEASE=$(git rev-parse HEAD)
 export RELEASE
-for service in api web; do
-  docker build --label "org.opencontainers.image.source=https://github.com/TechSolvd/SurveyOS" \
+docker build --label "org.opencontainers.image.source=https://github.com/TechSolvd/SurveyOS" \
     --label "org.opencontainers.image.revision=$RELEASE" \
-    -t "ghcr.io/techsolvd/surveyos-$service:$RELEASE" "$service"
-done
+    -t "ghcr.io/techsolvd/surveyos:$RELEASE" .
 
 export ACME_EMAIL=test@example.invalid KINDE_ISSUER=https://example.invalid
 export KINDE_CLIENT_ID=test KINDE_CLIENT_SECRET=test CLAMAV_ENABLED=false
@@ -43,6 +41,10 @@ BOOTSTRAP_SUBJECT=demo BOOTSTRAP_NAME=Demo BOOTSTRAP_INITIALS=DE BOOTSTRAP_EMAIL
   bash deploy/rollout.sh bootstrap
 bash deploy/rollout.sh stage blue
 bash deploy/rollout.sh switch blue
+host=surveyos.techsolvd.com
+page=$(curl -fsS --resolve "$host:443:127.0.0.1" "https://$host/")
+bundle=$(grep -oE '/assets/[^"]+\.js' <<< "$page" | head -1)
+curl -fsSI --resolve "$host:443:127.0.0.1" "https://$host$bundle" | grep -i 'content-type: .*javascript'
 if bash deploy/rollout.sh stage blue; then
   echo "Active slot was overwritten" >&2
   exit 1
