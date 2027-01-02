@@ -1,23 +1,20 @@
-// Command server starts SurveyOS or establishes its first administrator.
 package main
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"log/slog"
-	"net/http"
 	"os"
-	"time"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/TechSolvd/SurveyOS/api/internal/config"
-	"github.com/TechSolvd/SurveyOS/api/internal/handler"
+	"github.com/TechSolvd/SurveyOS/api/internal/database"
+	"github.com/TechSolvd/SurveyOS/api/internal/server"
 )
 
 func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	if err := run(); err != nil {
-		slog.Error("Server stopped", "err", err)
+		slog.Error("Server stopped", "error", err)
 		os.Exit(1)
 	}
 }
@@ -27,25 +24,21 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+
+	db, err := database.Connect(cfg.DatabaseURL)
 	if err != nil {
-		return fmt.Errorf("open database pool: %w", err)
+		return err
 	}
-	defer pool.Close()
-	if err = pool.Ping(ctx); err != nil {
-		return fmt.Errorf("connect to database: %w", err)
-	}
-	h := handler.New(pool, cfg)
-	if len(os.Args) == 2 && os.Args[1] == "bootstrap" {
-		if err = h.Bootstrap(ctx, config.InitialAdmin()); err != nil {
-			return fmt.Errorf("bootstrap failed (%T)", err)
+	defer db.Close()
+	slog.Info("Database connected")
+
+	if len(os.Args) > 1 {
+		if os.Args[1] != "bootstrap" || cfg.Bootstrap.Subject == "" || cfg.Bootstrap.Name == "" || cfg.Bootstrap.Email == "" || cfg.Bootstrap.Initials == "" {
+			return errors.New("invalid bootstrap configuration")
 		}
-		return nil
+		return server.Bootstrap(context.Background(), db, cfg.Bootstrap)
 	}
-	srv := http.Server{
-		Addr: "127.0.0.1:8080", Handler: h.Routes("../web/dist"),
-		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: time.Minute, WriteTimeout: time.Minute,
-	}
+	srv := server.New(db, cfg.Kinde, cfg.ConfigKey, cfg.ClamAVEnabled)
+	slog.Info("Starting server", "port", 8080)
 	return srv.ListenAndServe()
 }

@@ -1,97 +1,119 @@
-# SurveyOS Development Instructions
+# SurveyOS agent instructions
 
-## Purpose
+## Authority and scope
 
-SurveyOS is a business management application for a land
-surveying company.
+The owner is the sole authority over architecture, design, structure, coding
+style, technology, business requirements, functionality and acceptance.
+Only explicit owner instructions may change these requirements.
 
-The current scope is the employee application.
-A client application will be developed separately later.
+- Complete authorized work without interrupting the owner for routine
+  execution. Installing approved dependencies, resolving transitive
+  dependencies, updating lockfiles, generating code, compiling, formatting
+  affected files and running tests do not require separate approval.
+- This authority does not extend to changing the approved architecture,
+  stack, design or functionality. Never grant blanket package build-script
+  approval or weaken security policies.
+- Be concise and direct. Ask only when an unresolved owner decision or
+  material blocker prevents progress. Do not repeat questions, requirements
+  or lengthy progress reports.
+- Finish with one concise report covering work completed, verification,
+  failures or outstanding issues, and architectural compliance.
 
-The primary goals are simplicity, usability, maintainability,
-and eliminating duplicate data entry.
+- Follow the owner's established decisions. Never substitute your preferred
+  engineering practices or treat a recommendation as approval.
+- Do only the assigned work. Never invent requirements or constraints, expand
+  scope, make unsolicited improvements or build for hypothetical needs.
+- Preserve existing functionality, business rules, data relationships and
+  unrelated work. A legacy feature is not a requirement by itself.
+- If requirements conflict, leave the affected work unchanged and explain
+  the conflict in plain English. Only the owner may authorize an exception.
+- Stop when the assignment is complete. Wait for explicit authorization
+  before starting any subsequent work.
 
-## Authority
+## Mandatory implementation standards
 
-The owner makes product and architectural decisions.
+Simplicity, readability, maintainability, straightforward implementation and
+minimal abstraction are non-negotiable acceptance criteria for every change.
 
-- Never invent business requirements.
-- Never assume a legacy feature must be reproduced.
-- Never introduce restrictions the owner has not requested.
-- Never treat a recommendation as an approved decision.
-- Explain consequential decisions in plain English and
-  let the owner decide.
-- Make routine implementation decisions within the
-  approved scope.
+- Use short, descriptive names, consistent conventions, ordinary functions
+  and structs, and the simplest readable implementation the owner can maintain.
+  Format Go code with gofumpt and handle errors explicitly.
+- Avoid unnecessary layers, interfaces, wrappers, frameworks and boilerplate.
+  Use comments to explain business rules and decisions that are hard to infer.
+- Do not introduce architecture, directories, packages, dependencies, tools
+  or changes to the technology stack without the owner's authorization.
+- Work on one feature at a time when authorized. Never make a workflow
+  depend on unrelated features.
 
-## Development
+## Project structure
 
-- Implement only the requested functionality.
-- Work on one feature at a time.
-- Prefer the simplest maintainable implementation.
-- Prefer standard library functionality where practical.
-- Add dependencies only when justified by an existing need.
-- Do not build abstractions for hypothetical requirements.
-- Do not implement future features in advance.
-- Do not introduce generic frameworks where ordinary
-  functions and structs are sufficient.
-- Do not require unrelated features to complete a workflow.
-- Do not refactor unrelated working code.
-- Preserve existing functionality unless explicitly
-  instructed otherwise.
+SurveyOS serves one land surveying company. The current application is for
+employees. Keep future client access separate and private by default.
 
-## Architecture
+- Preserve the React and TypeScript frontend, Vite+, TanStack, shadcn/ui,
+  Tailwind CSS in CSS files, Oxlint, Oxfmt, Vitest and Playwright.
+- Use `nix develop`, Go modules, pnpm and the root `justfile`. Preserve
+  existing Just commands, SHA-256 Git, Delve and golangci-lint. Do not change
+  the flake, lock file or workstation settings without explicit authorization.
 
-- Maintain a single Go application and PostgreSQL database.
-- Organize code by business functionality.
-- Keep authentication with the external identity provider.
-- Keep authorization simple and role-based.
-- Use database constraints and transactions where appropriate.
-- Keep employee and client access explicitly separated.
+## Approved API architecture
 
-## Testing
+Before working on API structure or coding conventions, inspect
+[Stashbook](https://github.com/hbabb/stashbook) and
+[Tiebreaker-Go](https://github.com/hbabb/tiebreaker-go), especially its
+[accepted layout](https://github.com/hbabb/tiebreaker-go/blob/main/docs/adr/0005-layer-based-project-layout.md).
+Use them for organization and style only. The owner's SurveyOS layout takes
+precedence. Never restore deleted functionality without explicit approval.
 
-- Test actual business behavior.
-- Use native testing tools for each language.
-- Test database operations against PostgreSQL.
-- Test critical workflows through the actual application.
-- Include relevant failure and permission tests.
-- Never weaken tests to make them pass.
-- Never claim unperformed tests passed.
+All paths below are relative to `api/`. Keep one executable. Create only
+files needed by the authorized task. No placeholders, extra packages or
+additional layers. Do not add interfaces, factories, generic helpers or
+wrappers for hypothetical needs.
 
-## Documentation
+- `cmd/server/main.go` initializes dependencies, configures standard JSON
+  logging with `log/slog`, starts the HTTP server and manages shutdown.
+  Keep business logic out of main. Never log credentials, tokens or secrets.
+- `internal/config/config.go` reads and validates environment variables
+  supplied by Doppler. No dotenv files, embedded credentials or config frameworks.
+- `internal/database/connect.go` opens and manages the PostgreSQL 19 pool
+  using pgx v5 and pgxpool. Use sqlc directly. No ORM or repository layer.
+- `internal/server/server.go` configures HTTP and Chi v5 routing.
+  Keep health handling in `health.go`, authorized middleware in
+  `middleware.go` and other handlers in short business-named files.
+- `internal/auth/kinde.go` is reserved for authorized Kinde OAuth2/OIDC
+  integration. Keep authorization in SurveyOS with simple database-backed RBAC.
+- `internal/storage/minio.go` is reserved for authorized MinIO Go SDK
+  operations on private S3 storage. No provider factories or generic layers.
 
-- Write concise documentation in plain English.
-- Use descriptive feature names.
-- Do not create numbered requirement systems.
-- Do not create decision registers or additional tracking
-  systems without explicit authorization.
-- Use GitHub Issues for feature requirements and bugs.
-- Keep documentation proportional to the application.
+Keep Goose migrations in `migrations/` and handwritten SQL in `queries/`.
+Configure `sqlc.yaml` to use those directories, PostgreSQL and pgx/v5, with
+package `database` in `internal/database/`. Only sqlc writes `db.go`,
+`models.go` and `*.sql.go`. Preserve constraints and transactions.
 
-## AI Agent Behavior
+Use `oapi-codegen.yaml` and `openapi.yaml` to generate Chi routes and Go
+models in `internal/server/openapi.gen.go`, package `server`. Never hand-edit
+generated files, duplicate generated routes or enable strict-server generation.
 
-- Do not create additional agent workflows.
-- Do not delegate work unless explicitly requested.
-- Do not require AI tools to build, test or deploy SurveyOS.
-- Do not create issues, branches, commits or pull requests
-  unless authorized.
-- A review request is read-only.
-- Present review findings with practical consequences
-  and available options.
-- Never implement review recommendations without approval.
+Keep PostgreSQL in Docker Compose using `compose.yaml` and its Docker-managed
+named volume. Never reset or remove the volume, commit database contents or
+install a database system service. Do not change the schema, PostgreSQL
+configuration or lint rules in `.golangci.yml` without explicit authorization.
 
-## Communication
+## Verification and handoff
 
-- Be concise and direct.
-- Explain what is being built and why.
-- Identify assumptions before relying on them.
-- Ask about genuinely unresolved business requirements.
-- Do not manufacture decisions that require owner approval.
-- Do not expand the scope of a task.
-
-## Guiding Principle
-
-Build what the owner needs today.
-Keep the code understandable enough for the owner
-to maintain independently.
+- Keep tests beside the relevant source. Test business behavior, failures
+  and permissions. Use Go tests with Testify, PostgreSQL for database
+  operations and the actual application for browser workflows.
+- Never weaken tests or claim an unperformed check passed. Report failures
+  and unresolved decisions directly. Passing tests alone does not establish
+  acceptance.
+- Keep documentation concise and practical. Use GitHub Issues for features
+  and defects. Do not create numbered requirement systems, decision registers
+  or additional tracking systems.
+- Reviews are read-only. Explain consequences and options. Wait for approval
+  before implementing recommendations.
+- Do not delegate unless explicitly requested. Do not create agent workflows
+  or require AI tools to build, test or deploy SurveyOS.
+- Do not create issues, branches, commits or pull requests, push, rewrite
+  history, merge, deploy or perform destructive actions without explicit
+  authorization.

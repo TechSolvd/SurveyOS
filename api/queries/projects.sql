@@ -1,65 +1,69 @@
--- name: LockProject :one
-SELECT p.id, c.office, p.client, p.revision, p.stage, o.zone, p.held, p.archived
-FROM projects p
-    JOIN clients c ON c.id = p.client
-    JOIN offices o ON o.id = c.office
-WHERE p.id = @project::integer FOR UPDATE OF p;
+-- name: ReserveSubmission :execrows
+INSERT INTO submissions(actor,operation,key) VALUES($1,$2,$3)
+ON CONFLICT(actor,operation,key) DO UPDATE SET created=now()
+WHERE submissions.created<=now()-interval '24 hours';
 
--- name: RecordHistory :exec
-INSERT INTO history (project, actor, action, details)
-VALUES (@project::integer, @actor::integer,
-    @action::text, @details::jsonb);
+-- name: Clients :many
+SELECT id,office_id,name,company FROM clients
+WHERE sqlc.arg(privileged)::boolean OR office_id=ANY(sqlc.arg(offices)::int[])
+ORDER BY name;
 
--- name: ListProjects :one
-SELECT coalesce(json_agg(item), '[]')::json AS items
-FROM (
-    SELECT p.*, CASE WHEN stage IN ('Proposed', 'Rejected') THEN 'P-' ELSE '' END||p.number display,
-    s.name, s.address, s.parcel, s.service, c.name customer, c.office, o.zone, v.viewed,
-    current_date-created::date age, current_date-entered::date stage_days
-    FROM projects p
-        JOIN sites s ON s.id = p.site
-        JOIN clients c ON c.id = p.client
-        JOIN offices o ON o.id = c.office
-        LEFT JOIN recent v ON v.project = p.id AND v.employee = @actor::integer
-    WHERE @admin::boolean OR c.office = ANY(@offices::int[])
-    ORDER BY p.id DESC
-) AS item;
+-- name: AddClient :one
+INSERT INTO clients(office_id,name,company,billing) VALUES($1,$2,$3,$4) RETURNING id;
 
--- name: RecordView :exec
-INSERT INTO recent (employee, project) SELECT @actor::integer, p.id
-FROM projects p
-    JOIN clients c ON c.id = p.client
-WHERE p.id = @project::integer AND (@admin::boolean OR c.office = ANY(@offices::int[]))
-ON CONFLICT (employee, project) DO UPDATE
-SET viewed = now();
+-- name: AddContact :exec
+INSERT INTO contacts(client_id,name,email,phone,primary_contact,accounting,manager)
+VALUES($1,$2,$3,$4,$5,$6,$7);
 
--- name: RestoreProject :exec
-UPDATE projects
-SET archived = FALSE, revision = revision + 1
-WHERE id = @project::integer;
+-- name: AddSite :one
+INSERT INTO sites(office_id,client_id,name,service,owner,address,city,county,state,zip,township,parcel,tax_map,subdivision,lot,notes)
+VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id;
 
--- name: BillingUnresolved :one
-SELECT EXISTS (SELECT 1 FROM balances
-WHERE project = @project::integer AND (issued IS NULL OR outstanding<>0));
+-- The upsert serializes allocations for a calendar year, including change orders.
+-- name: NextNumber :one
+INSERT INTO annual_numbers(year,last_number) VALUES($1,1)
+ON CONFLICT(year) DO UPDATE SET last_number=annual_numbers.last_number+1
+RETURNING last_number;
 
--- name: ArchiveProject :exec
-UPDATE projects
-SET archived = TRUE, revision = revision + 1
-WHERE id = @project::integer;
+-- name: CreateWork :one
+INSERT INTO work(site_id,number,proposed,stage) VALUES($1,$2,$3,$4) RETURNING id;
 
--- name: ToggleHold :exec
-UPDATE projects
-SET held = NOT held, revision = revision + 1
-WHERE id = @project::integer;
+-- name: CreateProposal :exec
+INSERT INTO proposals(work_id) VALUES($1);
 
--- name: HasOpenWork :one
-SELECT (EXISTS (SELECT 1 FROM tasks
-WHERE project = @project::integer AND status = 'Open') OR
-EXISTS (SELECT 1 FROM visits
-WHERE project = @project::integer AND status IN ('Planned', 'Confirmed')))::boolean AS outstanding;
+-- name: Projects :many
+SELECT sqlc.embed(w),sqlc.embed(s),c.name AS client,coalesce(p.status,'')::text AS proposal_status
+FROM work w JOIN sites s ON s.id=w.site_id JOIN clients c ON c.id=s.client_id
+LEFT JOIN proposals p ON p.work_id=w.id AND p.change_number IS NULL
+WHERE (sqlc.arg(privileged)::boolean OR s.office_id=ANY(sqlc.arg(offices)::int[]))
+AND (w.stage='Proposal' AND sqlc.arg(proposals)::boolean OR w.stage<>'Proposal' AND sqlc.arg(projects)::boolean)
+ORDER BY w.created DESC;
 
--- name: ChangeStage :exec
-UPDATE projects
-SET stage = @stage::text, held = FALSE, entered = now(), closed = CASE WHEN @closing::boolean THEN
-    now() END, revision = revision + 1
-WHERE id = @project::integer;
+-- name: GetWork :one
+SELECT sqlc.embed(w),s.office_id FROM work w JOIN sites s ON s.id=w.site_id
+WHERE w.id=$1 FOR UPDATE OF w;
+
+-- name: SetStage :execrows
+UPDATE work SET stage=$1,previous=$2,version=version+1,
+stage_since=CASE WHEN stage=$1 THEN stage_since ELSE now() END
+WHERE id=$3 AND version=$4;
+
+-- name: Proposal :one
+SELECT * FROM proposals WHERE work_id=$1 AND id=$2;
+
+-- name: SaveProposal :exec
+UPDATE proposals SET status=$1,scope=$2,exclusions=$3,assumptions=$4,fee=$5,deposit=$6,
+timeline=$7,notes=$8,decision_by=$9,decision_date=$10,evidence=$11,version=version+1 WHERE id=$12;
+
+-- name: Proposals :many
+SELECT * FROM proposals WHERE work_id=$1 ORDER BY id;
+
+-- name: ChangeOrder :exec
+INSERT INTO proposals(work_id,change_number) VALUES($1,$2);
+
+-- name: ProposalHistory :many
+SELECT details FROM audit WHERE action='proposal' AND record_id=$1 ORDER BY id DESC;
+
+-- name: StageHistory :many
+SELECT a.occurred,e.name,a.details FROM audit a JOIN employees e ON a.actor=e.id
+WHERE action='stage' AND record_id=$1 ORDER BY a.id DESC;

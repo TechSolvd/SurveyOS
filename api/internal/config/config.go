@@ -1,28 +1,47 @@
-// Package config reads SurveyOS settings from the process environment.
+// Package config reads the environment supplied by Doppler.
 package config
 
 import (
 	"errors"
 	"os"
+
+	"github.com/TechSolvd/SurveyOS/api/internal/auth"
+	"github.com/TechSolvd/SurveyOS/api/internal/database"
 )
 
 type Config struct {
-	DatabaseURL string
-	Origin      string
-	Key         []byte
+	DatabaseURL   string
+	ConfigKey     string
+	ClamAVEnabled bool
+	Kinde         auth.Kinde
+	Bootstrap     database.BootstrapParams
 }
 
 func Load() (Config, error) {
-	cfg := Config{DatabaseURL: os.Getenv("DATABASE_URL"), Origin: os.Getenv("ORIGIN"), Key: []byte(os.Getenv("CONFIG_KEY"))}
-	if cfg.DatabaseURL == "" || cfg.Origin == "" || len(cfg.Key) != 32 {
-		return Config{}, errors.New("set DATABASE_URL, ORIGIN and a 32-byte CONFIG_KEY")
+	cfg := Config{DatabaseURL: os.Getenv("DATABASE_URL")}
+	if cfg.DatabaseURL == "" {
+		return Config{}, errors.New("DATABASE_URL is required")
+	}
+	switch os.Getenv("CLAMAV_ENABLED") {
+	case "", "true":
+		cfg.ClamAVEnabled = true
+	case "false":
+		cfg.ClamAVEnabled = false
+	default:
+		return Config{}, errors.New("CLAMAV_ENABLED must be true or false")
+	}
+	cfg.ConfigKey = os.Getenv("CONFIG_KEY")
+	cfg.Kinde = auth.Kinde{
+		Issuer:   os.Getenv("KINDE_ISSUER"),
+		ClientID: os.Getenv("KINDE_CLIENT_ID"),
+		Secret:   os.Getenv("KINDE_CLIENT_SECRET"),
+		Callback: os.Getenv("KINDE_CALLBACK_URL"),
+	}
+	cfg.Bootstrap = database.BootstrapParams{
+		Subject:  os.Getenv("BOOTSTRAP_SUBJECT"),
+		Name:     os.Getenv("BOOTSTRAP_NAME"),
+		Initials: os.Getenv("BOOTSTRAP_INITIALS"),
+		Email:    os.Getenv("BOOTSTRAP_EMAIL"),
 	}
 	return cfg, nil
-}
-
-// Bootstrap credentials are only needed when creating the first administrator.
-type Bootstrap struct{ Issuer, Client, Secret, Subject string }
-
-func InitialAdmin() Bootstrap {
-	return Bootstrap{Issuer: os.Getenv("ISSUER"), Client: os.Getenv("CLIENT_ID"), Secret: os.Getenv("CLIENT_SECRET"), Subject: os.Getenv("ADMIN_SUB")}
 }

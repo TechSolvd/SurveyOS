@@ -1,8 +1,24 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
+import { configDefaults } from "vite-plus/test/config";
+import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath } from "node:url";
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8080",
+      },
+      "/health": {
+        target: "http://127.0.0.1:8080",
+      },
+    },
+  },
+  test: {
+    exclude: [...configDefaults.exclude, "e2e/**"],
+  },
   fmt: {},
   lint: {
     plugins: ["react", "typescript", "oxc"],
@@ -28,5 +44,10 @@ export default defineConfig({
       },
     ],
   },
-  plugins: lazyPlugins(() => [react()]),
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+  plugins: lazyPlugins(() => [react(), tailwindcss()]),
 });
