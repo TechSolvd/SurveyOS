@@ -25,7 +25,7 @@ fi
 
 # Only a complete, renamed YAML file is visible to Traefik.
 write_route() {
-  sed "s/SLOT/$1/g" deploy/route.yaml > "$state/routes/active.new"
+  printf '%s\n' "$1" > "$state/routes/active.new"
   mv "$state/routes/active.new" "$route"
 }
 
@@ -44,7 +44,7 @@ check_slot() {
 check_https() {
   local path response
   for path in /health /; do
-    response=$(curl -fsS --max-time 5 --resolve "$host:443:127.0.0.1" \
+    response=$(curl -fs --max-time 5 --resolve "$host:443:127.0.0.1" \
       -i "https://$host$path") || return 1
     grep -iq "^x-surveyos-slot: $1[[:space:]]*$" <<< "$response" || return 1
     if [[ $path == /health ]]; then
@@ -53,6 +53,20 @@ check_https() {
       [[ $response == *'id="root"'* ]] || return 1
     fi
   done
+}
+
+restore_route() {
+  trap '' HUP INT TERM
+  if [[ $active == none ]]; then
+    if [[ -f $route ]]; then
+      mv "$route" "$state/routes/active.failed"
+    fi
+    return
+  fi
+  write_route "$previous"
+  sleep 3
+  check_https "$active" || fail "Restored route could not be verified. Check Traefik immediately."
+  echo "Restored $active." >&2
 }
 
 case "$action" in
@@ -84,22 +98,25 @@ case "$action" in
   switch)
     [[ -n ${2:-} && $SLOT != "$active" ]] || fail "Specify the inactive slot. Active: $active"
     check_slot
-    write_route "$SLOT"
+    candidate=$(sed "s/SLOT/$SLOT/g" deploy/route.yaml)
+    previous=
+    if [[ $active != none ]]; then
+      previous=$(cat "$route")
+    fi
+    trap restore_route EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    write_route "$candidate"
     for _ in {1..30}; do
-      if check_https "$SLOT" 2>/dev/null; then
+      if check_https "$SLOT"; then
+        trap - EXIT HUP INT TERM
         echo "Active: $SLOT"
         exit 0
       fi
       sleep 2
     done
-    if [[ $active != none ]]; then
-      write_route "$active"
-      sleep 3
-      check_https "$active" || fail "Switch failed. Check Traefik immediately. Previous route could not be verified."
-      fail "Switch failed. Restored $active."
-    fi
-    mv "$route" "$state/routes/active.failed"
-    fail "First switch failed. Check DNS, TLS and Traefik logs."
+    fail "Switch failed. Check DNS, TLS and Traefik logs."
     ;;
   status)
     echo "Active: $active"

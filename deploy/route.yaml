@@ -10,6 +10,8 @@ http:
   middlewares:
     slot:
       headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
         customResponseHeaders:
           X-SurveyOS-Slot: SLOT
   services:
