@@ -1,0 +1,16 @@
+name: surveyos
+
+services:
+  db:
+    image: postgres:19.0
+    environment:
+      POSTGRES_USER: surveyos
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Database password is required}
+      POSTGRES_DB: surveyos
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+
+volumes:
+  postgres:

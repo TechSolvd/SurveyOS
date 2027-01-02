@@ -51,6 +51,7 @@
           curl
           jq
           openssl
+          just
         ];
 
         PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";

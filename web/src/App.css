@@ -1,0 +1,132 @@
+main {
+  max-width: 70rem;
+  margin: auto;
+  padding: 2rem;
+}
+header,
+nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+}
+h1,
+h2,
+legend {
+  font-weight: 600;
+  margin-block: 1rem;
+}
+h1 {
+  margin-right: auto;
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+button,
+a {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+fieldset {
+  padding: 1rem;
+  border: 1px solid var(--border);
+}
+input:not([type="checkbox"]),
+select {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+label {
+  display: block;
+  margin-block: 0.5rem;
+}
+.permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin-block: 1rem;
+}
+:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.75rem 0;
+}
+.permissions input:not([type="checkbox"]),
+textarea {
+  display: block;
+  width: 95%;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) 2fr;
+  gap: 2rem;
+}
+aside button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0.3rem 0;
+}
+label:first-letter {
+  text-transform: uppercase;
+}
+@media (max-width: 44rem) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+nav[aria-label] {
+  margin: 1rem 0;
+  gap: 0.5rem;
+}
+nav[aria-label] a {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+button:hover,
+a:hover {
+  text-decoration: underline;
+}
+details {
+  border-block-start: 1px solid var(--border);
+  margin-block: 0.75rem;
+  padding-inline: 0.5rem;
+}
+details[open] > summary {
+  color: var(--primary);
+}
+section,
+article,
+fieldset {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+aside {
+  max-height: 70vh;
+  overflow: auto;
+}
+:target {
+  scroll-margin-top: 1rem;
+}
+p {
+  margin-block: 0.6rem;
+}

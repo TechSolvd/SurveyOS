@@ -1,0 +1,1624 @@
+openapi: 3.0.3
+
+info:
+  title: SurveyOS API
+  version: 0.1.0
+
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Check API health
+      responses:
+        "200":
+          description: API is healthy
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/v1/login:
+    get:
+      operationId: login
+      responses:
+        "302":
+          description: Success
+  /api/v1/callback:
+    get:
+      operationId: callback
+      responses:
+        "302":
+          description: Success
+  /api/v1/logout:
+    post:
+      operationId: logout
+      responses:
+        "303":
+          description: SurveyOS session ended. Continue to Kinde in the browser.
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                format: uri
+        "500":
+          description: SurveyOS sign-out failed
+        "503":
+          description: SurveyOS session ended but Kinde sign-out is unavailable
+  /api/v1/session:
+    get:
+      operationId: session
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmployeeSession' }
+  /api/v1/roles:
+    get:
+      operationId: roles
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Access' }
+  /api/v1/roles/save:
+    post:
+      operationId: saveRole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Role' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/staff:
+    get:
+      operationId: staff
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Directory' }
+  /api/v1/staff/save:
+    post:
+      operationId: saveEmployee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Employee' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/offices:
+    post:
+      operationId: addOffice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Office' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/work:
+    get:
+      operationId: work
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Board' }
+  /api/v1/clients:
+    post:
+      operationId: addClient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientIntake' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/projects:
+    post:
+      operationId: createWork
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Intake' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/proposals/read:
+    post:
+      operationId: proposal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProposalList' }
+  /api/v1/proposals:
+    post:
+      operationId: saveProposal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Proposal' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/stage:
+    post:
+      operationId: stage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangeStage' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/billing:
+    post:
+      operationId: billing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Statement' }
+  /api/v1/invoices:
+    post:
+      operationId: addInvoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvoiceDraft' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/invoices/issue:
+    post:
+      operationId: issue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvoiceID' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/payments:
+    post:
+      operationId: pay
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Receipt' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/payments/reverse:
+    post:
+      operationId: reverse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Reversal' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/activity:
+    post:
+      operationId: activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Activity' }
+  /api/v1/assignments:
+    post:
+      operationId: assign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Assignment' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/tasks:
+    post:
+      operationId: addTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Task' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/tasks/close:
+    post:
+      operationId: closeTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Outcome' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/visits:
+    post:
+      operationId: addVisit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Visit' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/visits/status:
+    post:
+      operationId: updateVisit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Outcome' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/time:
+    post:
+      operationId: recordTime
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TimeEntry' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/dashboard:
+    get:
+      operationId: dashboard
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+  /api/v1/recent:
+    post:
+      operationId: remember
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/progress:
+    post:
+      operationId: saveProgress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Progress' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/performance:
+    get:
+      operationId: performance
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Report' }
+  /api/v1/leads:
+    get:
+      operationId: leads
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Inquiries' }
+  /api/v1/leads/new:
+    post:
+      operationId: addLead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Lead' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/leads/follow:
+    post:
+      operationId: followUp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FollowUp' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/research:
+    post:
+      operationId: research
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Research' }
+  /api/v1/parcels:
+    post:
+      operationId: addParcel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Parcel' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/sources:
+    post:
+      operationId: addSource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Source' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/findings:
+    post:
+      operationId: addFinding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Finding' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/production:
+    post:
+      operationId: production
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Survey' }
+  /api/v1/settings:
+    post:
+      operationId: saveSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SurveySettings' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/control:
+    post:
+      operationId: addControl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Control' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/plat:
+    post:
+      operationId: saveItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlatItem' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/lots:
+    post:
+      operationId: addLot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Lot' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/deliverables:
+    post:
+      operationId: saveDeliverable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Deliverable' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/company:
+    get:
+      operationId: company
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompanyInfo' }
+  /api/v1/company/save:
+    post:
+      operationId: saveCompany
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompanyInfo' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/hr:
+    post:
+      operationId: records
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Personnel' }
+  /api/v1/hr/add:
+    post:
+      operationId: addRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HRRecord' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/clients/account:
+    post:
+      operationId: account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+  /api/v1/contacts:
+    post:
+      operationId: addContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Contact' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/contacts/assign:
+    post:
+      operationId: attach
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContactLink' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/site:
+    post:
+      operationId: editSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SiteEdit' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/changes:
+    post:
+      operationId: changeOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangeOrder' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/history:
+    post:
+      operationId: history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/History' }
+  /api/v1/configuration:
+    get:
+      operationId: configuration
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Configuration' }
+  /api/v1/authentication:
+    post:
+      operationId: configureKinde
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/KindeSettings' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/storage:
+    post:
+      operationId: saveStorage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Provider' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/storage/activate:
+    post:
+      operationId: activate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Provider' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/documents:
+    post:
+      operationId: documents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Files' }
+  /api/v1/documents/upload:
+    post:
+      operationId: upload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/Upload' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/documents/read:
+    post:
+      operationId: download
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /api/v1/updates:
+    post:
+      operationId: updates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Updates' }
+  /api/v1/updates/save:
+    post:
+      operationId: saveUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerUpdate' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/visits/visibility:
+    post:
+      operationId: shareVisit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Visibility' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/documents/visibility:
+    post:
+      operationId: shareDeliverable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Visibility' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/billing/projects:
+    get:
+      operationId: billingProjects
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ledger' }
+  /api/v1/schedule:
+    get:
+      operationId: schedule
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Schedule' }
+  /api/v1/availability:
+    post:
+      operationId: availability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Window' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Availability' }
+  /api/v1/time/mine:
+    get:
+      operationId: myTime
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Timesheet' }
+  /api/v1/time/history:
+    post:
+      operationId: timeHistory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkID' }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Corrections' }
+  /api/v1/documents/link:
+    post:
+      operationId: linkDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentLink' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/services:
+    get:
+      operationId: services
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Services' }
+  /api/v1/services/save:
+    post:
+      operationId: saveService
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Service' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/clients/save:
+    post:
+      operationId: saveClient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientEdit' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/checklist:
+    post:
+      operationId: checkFinding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Checklist' }
+      responses:
+        "204":
+          description: Success
+  /api/v1/assignments/remove:
+    post:
+      operationId: unassign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Assignment' }
+      responses:
+        "204":
+          description: Success
+components:
+  schemas:
+    EmployeeSession:
+      type: object
+      required: [id, name, privileged, permissions, offices]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        privileged: { type: boolean }
+        permissions: { type: array, items: { type: string } }
+        offices: { type: array, items: { type: integer } }
+    Role:
+      type: object
+      required: [id, name, privileged, active, permissions, version]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        privileged: { type: boolean }
+        active: { type: boolean }
+        permissions: { type: array, items: { type: string } }
+        version: { type: integer }
+    Access:
+      type: object
+      required: [roles, permissions]
+      properties:
+        roles: { type: array, items: { $ref: '#/components/schemas/Role' } }
+        permissions: { type: array, items: { type: string } }
+    Office:
+      type: object
+      required: [id, name, address, zone, version]
+      properties:
+        version: { type: integer }
+        id: { type: integer }
+        name: { type: string }
+        address: { type: string }
+        zone: { type: string }
+    Employee:
+      type: object
+      required: [id, version, subject, name, initials, title, email, phone, role, active, offices]
+      properties:
+        id: { type: integer }
+        version: { type: integer }
+        subject: { type: string }
+        name: { type: string }
+        initials: { type: string }
+        title: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        role: { type: integer }
+        active: { type: boolean }
+        offices: { type: array, items: { type: integer } }
+    CompanyRole:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    Directory:
+      type: object
+      required: [employees, roles, offices]
+      properties:
+        employees: { type: array, items: { $ref: '#/components/schemas/Employee' } }
+        roles: { type: array, items: { $ref: '#/components/schemas/CompanyRole' } }
+        offices: { type: array, items: { $ref: '#/components/schemas/Office' } }
+    Site:
+      type: object
+      required: [office, client, name, service, owner, address, city, county, state, zip, township, parcel, taxMap, subdivision, lot, notes, version]
+      properties:
+        version: { type: integer }
+        office: { type: integer }
+        client: { type: integer }
+        name: { type: string }
+        service: { type: string }
+        owner: { type: string }
+        address: { type: string }
+        city: { type: string }
+        county: { type: string }
+        state: { type: string }
+        zip: { type: string }
+        township: { type: string }
+        parcel: { type: string }
+        taxMap: { type: string }
+        subdivision: { type: string }
+        lot: { type: string }
+        notes: { type: string }
+    Intake:
+      type: object
+      required: [site, proposed, key, lead, leadVersion]
+      properties:
+        lead: { type: integer }
+        leadVersion: { type: integer }
+        site: { $ref: '#/components/schemas/Site' }
+        proposed: { type: boolean }
+        key: { type: string }
+    Client:
+      type: object
+      required: [id, office, name, company]
+      properties:
+        id: { type: integer }
+        office: { type: integer }
+        name: { type: string }
+        company: { type: boolean }
+    ClientIntake:
+      type: object
+      required: [key, office, name, company, billing, contact, email, phone]
+      properties:
+        key: { type: string }
+        office: { type: integer }
+        name: { type: string }
+        company: { type: boolean }
+        billing: { type: string }
+        contact: { type: string }
+        email: { type: string }
+        phone: { type: string }
+    Project:
+      type: object
+      required: [id, site, client, stage, previous, version, number, proposal, status, created, since]
+      properties:
+        id: { type: integer }
+        site: { $ref: '#/components/schemas/Site' }
+        client: { type: string }
+        stage: { type: string }
+        previous: { type: string }
+        version: { type: integer }
+        number: { type: string }
+        proposal: { type: string }
+        status: { type: string }
+        created: { type: string }
+        since: { type: string }
+    Board:
+      type: object
+      required: [projects, offices, clients]
+      properties:
+        projects: { type: array, items: { $ref: '#/components/schemas/Project' } }
+        offices: { type: array, items: { $ref: '#/components/schemas/Office' } }
+        clients: { type: array, items: { $ref: '#/components/schemas/Client' } }
+    WorkID:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
+    Proposal:
+      type: object
+      required: [id, version, status, scope, exclusions, assumptions, fee, deposit, timeline, notes, decisionBy, decisionDate, evidence, work, number]
+      properties:
+        work: { type: integer }
+        number: { type: string }
+        id: { type: integer }
+        version: { type: integer }
+        status: { type: string }
+        scope: { type: string }
+        exclusions: { type: string }
+        assumptions: { type: string }
+        fee: { type: integer }
+        deposit: { type: string }
+        timeline: { type: string }
+        notes: { type: string }
+        decisionBy: { type: string }
+        decisionDate: { type: string }
+        evidence: { type: string }
+    ChangeStage:
+      type: object
+      required: [id, version, stage]
+      properties:
+        id: { type: integer }
+        version: { type: integer }
+        stage: { type: string }
+    InvoiceDraft:
+      type: object
+      required: [work, number, amount, due, key]
+      properties:
+        work: { type: integer }
+        number: { type: string }
+        amount: { type: integer }
+        due: { type: string }
+        key: { type: string }
+    InvoiceID:
+      type: object
+      required: [work, id]
+      properties:
+        work: { type: integer }
+        id: { type: integer }
+    Receipt:
+      type: object
+      required: [work, invoice, amount, key]
+      properties:
+        work: { type: integer }
+        invoice: { type: integer }
+        amount: { type: integer }
+        key: { type: string }
+    Reversal:
+      type: object
+      required: [work, id, reason]
+      properties:
+        work: { type: integer }
+        id: { type: integer }
+        reason: { type: string }
+    Invoice:
+      type: object
+      required: [id, amount, due, number, issued, paid]
+      properties:
+        id: { type: integer }
+        amount: { type: integer }
+        due: { type: string }
+        number: { type: string }
+        issued: { type: boolean }
+        paid: { type: integer }
+    Payment:
+      type: object
+      required: [id, invoice, amount, date, reversed, reason]
+      properties:
+        id: { type: integer }
+        invoice: { type: integer }
+        amount: { type: integer }
+        date: { type: string }
+        reversed: { type: boolean }
+        reason: { type: string }
+    Statement:
+      type: object
+      required: [invoices, payments]
+      properties:
+        invoices: { type: array, items: { $ref: '#/components/schemas/Invoice' } }
+        payments: { type: array, items: { $ref: '#/components/schemas/Payment' } }
+    Assignment:
+      type: object
+      required: [work, employee, responsibility]
+      properties:
+        work: { type: integer }
+        employee: { type: integer }
+        responsibility: { type: string }
+    Task:
+      type: object
+      required: [work, key, id, employee, description, due, status]
+      properties:
+        work: { type: integer }
+        key: { type: string }
+        id: { type: integer }
+        employee: { type: integer }
+        description: { type: string }
+        due: { type: string }
+        status: { type: string }
+    Outcome:
+      type: object
+      required: [work, id, status]
+      properties:
+        work: { type: integer }
+        id: { type: integer }
+        status: { type: string }
+    Visit:
+      type: object
+      required: [work, key, id, crew, names, activity, starts, ends, status, visible]
+      properties:
+        visible: { type: boolean }
+        work: { type: integer }
+        key: { type: string }
+        id: { type: integer }
+        crew: { type: array, items: { type: integer } }
+        names: { type: string }
+        activity: { type: string }
+        starts: { type: string }
+        ends: { type: string }
+        status: { type: string }
+    TimeEntry:
+      type: object
+      required: [work, key, id, version, employee, day, minutes, activity, billable]
+      properties:
+        work: { type: integer }
+        key: { type: string }
+        id: { type: integer }
+        version: { type: integer }
+        employee: { type: integer }
+        day: { type: string }
+        minutes: { type: integer }
+        activity: { type: string }
+        billable: { type: boolean }
+    Activity:
+      type: object
+      required: [employees, assignments, tasks, visits, times]
+      properties:
+        employees: { type: array, items: { $ref: '#/components/schemas/StaffOption' } }
+        assignments: { type: array, items: { $ref: '#/components/schemas/Assignment' } }
+        tasks: { type: array, items: { $ref: '#/components/schemas/Task' } }
+        visits: { type: array, items: { $ref: '#/components/schemas/Visit' } }
+        times: { type: array, items: { $ref: '#/components/schemas/TimeEntry' } }
+    StaffOption:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    Dashboard:
+      type: object
+      required: [recent, assigned, tasks, visits, progress]
+      properties:
+        recent: { type: array, items: { type: integer } }
+        assigned: { type: array, items: { type: integer } }
+        tasks: { type: array, items: { $ref: '#/components/schemas/Task' } }
+        visits: { type: array, items: { $ref: '#/components/schemas/Visit' } }
+        progress: { type: array, items: { $ref: '#/components/schemas/Progress' } }
+    Progress:
+      type: object
+      required: [work, version, estimatedMinutes, estimatedPoints, collectedPoints, start, completion, target, actual]
+      properties:
+        work: { type: integer }
+        version: { type: integer }
+        estimatedMinutes: { type: string }
+        estimatedPoints: { type: string }
+        collectedPoints: { type: string }
+        start: { type: string }
+        completion: { type: string }
+        target: { type: string }
+        actual: { type: integer }
+    Report:
+      type: object
+      required: [active, pipeline, accepted, invoiced, received, minutes]
+      properties:
+        active: { type: integer }
+        pipeline: { type: integer }
+        accepted: { type: integer }
+        invoiced: { type: integer }
+        received: { type: integer }
+        minutes: { type: integer }
+    Lead:
+      type: object
+      required: [id, key, office, prospect, email, phone, source, service, property, parcel, estimate, notes, reminder, status, version, work]
+      properties:
+        id: { type: integer }
+        key: { type: string }
+        office: { type: integer }
+        prospect: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        source: { type: string }
+        service: { type: string }
+        property: { type: string }
+        parcel: { type: string }
+        estimate: { type: string }
+        notes: { type: string }
+        reminder: { type: string }
+        status: { type: string }
+        version: { type: integer }
+        work: { type: integer }
+    FollowUp:
+      type: object
+      required: [lead, version, status, note, reminder, employee, date]
+      properties:
+        lead: { type: integer }
+        version: { type: integer }
+        status: { type: string }
+        note: { type: string }
+        reminder: { type: string }
+        employee: { type: string }
+        date: { type: string }
+    Inquiries:
+      type: object
+      required: [leads, history]
+      properties:
+        leads: { type: array, items: { $ref: '#/components/schemas/Lead' } }
+        history: { type: array, items: { $ref: '#/components/schemas/FollowUp' } }
+    Parcel:
+      type: object
+      required: [id, work, key, relationship, identifier, parent, subdivision, lot, owner]
+      properties:
+        id: { type: integer }
+        work: { type: integer }
+        key: { type: string }
+        relationship: { type: string }
+        identifier: { type: string }
+        parent: { type: integer }
+        subdivision: { type: string }
+        lot: { type: string }
+        owner: { type: string }
+    Source:
+      type: object
+      required: [id, work, key, kind, reference, jurisdiction, recorded, book, page, instrument]
+      properties:
+        id: { type: integer }
+        work: { type: integer }
+        key: { type: string }
+        kind: { type: string }
+        reference: { type: string }
+        jurisdiction: { type: string }
+        recorded: { type: string }
+        book: { type: string }
+        page: { type: string }
+        instrument: { type: string }
+    Finding:
+      type: object
+      required: [id, work, key, kind, grantor, grantee, note, checked, parcel, source, created]
+      properties:
+        id: { type: integer }
+        work: { type: integer }
+        key: { type: string }
+        kind: { type: string }
+        grantor: { type: string }
+        grantee: { type: string }
+        note: { type: string }
+        checked: { type: boolean }
+        parcel: { type: integer }
+        source: { type: integer }
+        created: { type: string }
+    Research:
+      type: object
+      required: [parcels, sources, findings]
+      properties:
+        parcels: { type: array, items: { $ref: '#/components/schemas/Parcel' } }
+        sources: { type: array, items: { $ref: '#/components/schemas/Source' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
+    SurveySettings:
+      type: object
+      required: [work, version, titleBlock, coordinateSystem, horizontalDatum, verticalDatum, units, geoid, scaleFactor, bearingBasis]
+      properties:
+        work: { type: integer }
+        version: { type: integer }
+        titleBlock: { type: string }
+        coordinateSystem: { type: string }
+        horizontalDatum: { type: string }
+        verticalDatum: { type: string }
+        units: { type: string }
+        geoid: { type: string }
+        scaleFactor: { type: string }
+        bearingBasis: { type: string }
+    Control:
+      type: object
+      required: [id, work, key, label, benchmark, ngs, northing, easting, elevation, notes, version]
+      properties:
+        version: { type: integer }
+        id: { type: integer }
+        work: { type: integer }
+        key: { type: string }
+        label: { type: string }
+        benchmark: { type: boolean }
+        ngs: { type: string }
+        northing: { type: string }
+        easting: { type: string }
+        elevation: { type: string }
+        notes: { type: string }
+    Lot:
+      type: object
+      required: [id, work, key, number, housePlan, homeowner, version]
+      properties:
+        version: { type: integer }
+        id: { type: integer }
+        work: { type: integer }
+        key: { type: string }
+        number: { type: string }
+        housePlan: { type: string }
+        homeowner: { type: string }
+    Deliverable:
+      type: object
+      required: [id, work, key, lot, name, ordered, completed]
+      properties:
+        id: { type: integer }
+        work: { type: integer }
+        key: { type: string }
+        lot: { type: integer }
+        name: { type: string }
+        ordered: { type: string }
+        completed: { type: string }
+    PlatItem:
+      type: object
+      required: [id, work, key, kind, label, details, area, source, version]
+      properties:
+        id: { type: integer }
+        work: { type: integer }
+        key: { type: string }
+        kind: { type: string }
+        label: { type: string }
+        details: { type: string }
+        area: { type: string }
+        source: { type: integer }
+        version: { type: integer }
+    Survey:
+      type: object
+      required: [settings, control, lots, deliverables, items, totalArea]
+      properties:
+        settings: { $ref: '#/components/schemas/SurveySettings' }
+        control: { type: array, items: { $ref: '#/components/schemas/Control' } }
+        lots: { type: array, items: { $ref: '#/components/schemas/Lot' } }
+        deliverables: { type: array, items: { $ref: '#/components/schemas/Deliverable' } }
+        items: { type: array, items: { $ref: '#/components/schemas/PlatItem' } }
+        totalArea: { type: string }
+    CompanyInfo:
+      type: object
+      required: [name, business, email, phone, address, version]
+      properties:
+        name: { type: string }
+        business: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        address: { type: string }
+        version: { type: integer }
+    StaffID:
+      type: object
+      required: [employee]
+      properties:
+        employee: { type: integer }
+    Personnel:
+      type: object
+      required: [records]
+      properties:
+        records: { type: array, items: { $ref: '#/components/schemas/HRRecord' } }
+    HRRecord:
+      type: object
+      required: [employee, author, recorded, note, key]
+      properties:
+        employee: { type: integer }
+        author: { type: string }
+        recorded: { type: string }
+        note: { type: string }
+        key: { type: string }
+    ClientID:
+      type: object
+      required: [client]
+      properties:
+        client: { type: integer }
+    Account:
+      type: object
+      required: [billing, contacts, links, version, name, company]
+      properties:
+        version: { type: integer }
+        name: { type: string }
+        company: { type: boolean }
+        billing: { type: string }
+        contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } }
+        links: { type: array, items: { $ref: '#/components/schemas/ContactLink' } }
+    Contact:
+      type: object
+      required: [id, client, name, email, phone, primary, manager, accounting, version]
+      properties:
+        version: { type: integer }
+        id: { type: integer }
+        client: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        primary: { type: boolean }
+        manager: { type: boolean }
+        accounting: { type: boolean }
+    ContactLink:
+      type: object
+      required: [work, contact]
+      properties:
+        work: { type: integer }
+        contact: { type: integer }
+    SiteEdit:
+      type: object
+      required: [work, site]
+      properties:
+        work: { type: integer }
+        site: { $ref: '#/components/schemas/Site' }
+    ChangeOrder:
+      type: object
+      required: [work, key]
+      properties:
+        work: { type: integer }
+        key: { type: string }
+    ProposalList:
+      type: object
+      required: [proposals, revisions]
+      properties:
+        proposals: { type: array, items: { $ref: '#/components/schemas/Proposal' } }
+        revisions: { type: array, items: { $ref: '#/components/schemas/Proposal' } }
+    StageEvent:
+      type: object
+      required: [stage, employee, date]
+      properties:
+        stage: { type: string }
+        employee: { type: string }
+        date: { type: string }
+    History:
+      type: object
+      required: [events]
+      properties:
+        events: { type: array, items: { $ref: '#/components/schemas/StageEvent' } }
+    Provider:
+      type: object
+      required: [id, endpoint, bucket, access, secret, active, version, region]
+      properties:
+        region: { type: string }
+        id: { type: integer }
+        endpoint: { type: string }
+        bucket: { type: string }
+        access: { type: string }
+        secret: { type: string }
+        active: { type: boolean }
+        version: { type: integer }
+    KindeSettings:
+      type: object
+      required: [issuer, client, callback, secret, hours, version]
+      properties:
+        issuer: { type: string }
+        client: { type: string }
+        callback: { type: string }
+        secret: { type: string }
+        hours: { type: integer }
+        version: { type: integer }
+    Configuration:
+      type: object
+      required: [kinde, providers]
+      properties:
+        kinde: { $ref: '#/components/schemas/KindeSettings' }
+        providers: { type: array, items: { $ref: '#/components/schemas/Provider' } }
+    Files:
+      type: object
+      required: [files, links]
+      properties:
+        links: { type: array, items: { $ref: '#/components/schemas/DocumentLink' } }
+        files: { type: array, items: { $ref: '#/components/schemas/DocumentInfo' } }
+    DocumentInfo:
+      type: object
+      required: [id, name, category, version, uploaded, visible]
+      properties:
+        visible: { type: boolean }
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        version: { type: integer }
+        uploaded: { type: string }
+    DocumentID:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
+    Upload:
+      type: object
+      required: [work, key, category, file]
+      properties:
+        work: { type: integer }
+        key: { type: string }
+        category: { type: string }
+        file: { type: string, format: binary }
+    CustomerUpdate:
+      type: object
+      required: [id, work, status, message, visible, recorded, key]
+      properties:
+        id: { type: integer }
+        work: { type: integer }
+        status: { type: string }
+        message: { type: string }
+        visible: { type: boolean }
+        recorded: { type: string }
+        key: { type: string }
+    Updates:
+      type: object
+      required: [updates]
+      properties:
+        updates: { type: array, items: { $ref: '#/components/schemas/CustomerUpdate' } }
+    Visibility:
+      type: object
+      required: [id, work, visible]
+      properties:
+        id: { type: integer }
+        work: { type: integer }
+        visible: { type: boolean }
+    Ledger:
+      type: object
+      required: [projects]
+      properties:
+        projects: { type: array, items: { $ref: '#/components/schemas/BillingProject' } }
+    BillingProject:
+      type: object
+      required: [id, number, name, archived]
+      properties:
+        id: { type: integer }
+        number: { type: string }
+        name: { type: string }
+        archived: { type: boolean }
+    Appointment:
+      type: object
+      required: [id, work, activity, status, office, zone, number, crew, starts, ends]
+      properties:
+        id: { type: integer }
+        work: { type: integer }
+        activity: { type: string }
+        status: { type: string }
+        office: { type: string }
+        zone: { type: string }
+        number: { type: string }
+        crew: { type: string }
+        starts: { type: string }
+        ends: { type: string }
+    Schedule:
+      type: object
+      required: [visits]
+      properties:
+        visits: { type: array, items: { $ref: '#/components/schemas/Appointment' } }
+    Window:
+      type: object
+      required: [office, starts, ends]
+      properties:
+        office: { type: integer }
+        starts: { type: string }
+        ends: { type: string }
+    Availability:
+      type: object
+      required: [crew]
+      properties:
+        crew: { type: array, items: { $ref: '#/components/schemas/CrewOption' } }
+    CrewOption:
+      type: object
+      required: [id, name, available]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        available: { type: boolean }
+    Timesheet:
+      type: object
+      required: [entries]
+      properties:
+        entries: { type: array, items: { $ref: '#/components/schemas/Hours' } }
+    Hours:
+      type: object
+      required: [id, number, activity, minutes, day, billable]
+      properties:
+        id: { type: integer }
+        number: { type: string }
+        activity: { type: string }
+        minutes: { type: integer }
+        day: { type: string }
+        billable: { type: boolean }
+    Corrections:
+      type: object
+      required: [history]
+      properties:
+        history: { type: array, items: { $ref: '#/components/schemas/TimeEntry' } }
+    DocumentLink:
+      type: object
+      required: [work, document, source, proposal]
+      properties:
+        work: { type: integer }
+        document: { type: integer }
+        source: { type: integer }
+        proposal: { type: integer }
+    Services:
+      type: object
+      required: [services]
+      properties:
+        services: { type: array, items: { $ref: '#/components/schemas/Service' } }
+    Service:
+      type: object
+      required: [id, name, active]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        active: { type: boolean }
+    ClientEdit:
+      type: object
+      required: [id, name, billing, company, version]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        billing: { type: string }
+        company: { type: boolean }
+        version: { type: integer }
+    Checklist:
+      type: object
+      required: [work, id, checked]
+      properties:
+        work: { type: integer }
+        id: { type: integer }
+        checked: { type: boolean }
