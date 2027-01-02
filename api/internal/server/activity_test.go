@@ -26,3 +26,12 @@ func testActivity(t *testing.T, call func(string, string, string) int) {
 	require.Equal(t, 200, call("GET", "time/mine", ""))
 	require.Equal(t, 200, call("POST", "time/history", `{"id":1}`))
 }
+
+func TestActiveStage(t *testing.T) {
+	for _, stage := range []string{"Proposal", "Hold", "Completed", "Cancelled", "Archived", ""} {
+		require.False(t, activeStage(stage), stage)
+	}
+	for _, stage := range []string{"Research", "Fieldwork", "Drafting", "Review", "Rework", "Delivery"} {
+		require.True(t, activeStage(stage), stage)
+	}
+}

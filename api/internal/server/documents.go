@@ -1,10 +1,15 @@
 package server
 
 import (
+	"bytes"
+	"context"
 	"crypto/rand"
+	"errors"
+	"io"
 	"mime"
 	"net/http"
 	"os"
+	"os/exec"
 	"path"
 	"strconv"
 	"strings"
@@ -100,12 +105,52 @@ func (s server) Documents(w http.ResponseWriter, r *http.Request) {
 	respond(w, result)
 }
 
+const fileLimit = 32 << 20
+
+func validFile(name string, data []byte) bool {
+	if len(data) == 0 {
+		return false
+	}
+	kind, _, _ := mime.ParseMediaType(http.DetectContentType(data))
+	switch strings.ToLower(path.Ext(name)) {
+	case ".pdf":
+		return kind == "application/pdf"
+	case ".png":
+		return kind == "image/png"
+	case ".jpg", ".jpeg":
+		return kind == "image/jpeg"
+	case ".txt", ".csv":
+		return kind == "text/plain"
+	case ".dwg":
+		return bytes.HasPrefix(data, []byte("AC10"))
+	}
+	return false
+}
+
+func (s server) scan(ctx context.Context, file io.Reader) error {
+	if !s.clamAVEnabled {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "clamdscan", "--stream", "-")
+	cmd.Stdin = file
+	return cmd.Run()
+}
+
 func (s server) Upload(w http.ResponseWriter, r *http.Request) {
 	e, ok := s.employee(w, r, "documents")
 	if !ok {
 		return
 	}
+	// Allow 1 MiB for multipart headers and fields in addition to the file.
+	r.Body = http.MaxBytesReader(w, r.Body, fileLimit+(1<<20))
 	if err := r.ParseMultipartForm(8 << 20); err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			http.Error(w, "Upload too large", http.StatusRequestEntityTooLarge)
+			return
+		}
 		http.Error(w, "Invalid upload", http.StatusBadRequest)
 		return
 	}
@@ -115,9 +160,19 @@ func (s server) Upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer func() { _ = file.Close() }()
+	if header.Size > fileLimit {
+		http.Error(w, "File exceeds 32 MiB", http.StatusRequestEntityTooLarge)
+		return
+	}
 	name := strings.TrimSpace(header.Filename)
 	if name == "" || name == "." || name == ".." || path.Base(name) != name || strings.ContainsAny(name, "\\\r\n\x00") || header.Size <= 0 {
 		http.Error(w, "Invalid file", http.StatusBadRequest)
+		return
+	}
+	var prefix [512]byte
+	n, err := file.ReadAt(prefix[:], 0)
+	if (err != nil && err != io.EOF) || !validFile(name, prefix[:n]) {
+		http.Error(w, "Unsupported file type", http.StatusUnsupportedMediaType)
 		return
 	}
 	work, err := strconv.ParseInt(r.PostFormValue("work"), 10, 32)
@@ -156,6 +211,16 @@ func (s server) Upload(w http.ResponseWriter, r *http.Request) {
 	bucket, err := s.bucket(provider)
 	if err != nil || bucket.Check(ctx) != nil {
 		http.Error(w, "Storage unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	// Scan a separate view so storage reads the same file from byte zero.
+	if err := s.scan(ctx, io.NewSectionReader(file, 0, header.Size)); err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) && exit.ExitCode() == 1 {
+			http.Error(w, "File rejected by malware scanner", http.StatusBadRequest)
+			return
+		}
+		http.Error(w, "Malware scanner unavailable", http.StatusServiceUnavailable)
 		return
 	}
 	key := "documents/" + rand.Text()

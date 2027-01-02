@@ -28,7 +28,7 @@ func TestAccess(t *testing.T) {
 	require.NoError(t, Bootstrap(ctx, db, first))
 	require.Error(t, Bootstrap(ctx, db, first))
 	kinde := auth.Kinde{Issuer: "https://id.example.invalid", ClientID: "test", Secret: "synthetic", Callback: "https://app.example.invalid/api/v1/callback"}
-	handler := New(db, kinde, "").Handler
+	handler := New(db, kinde, "", true).Handler
 	token := rand.Text()
 	digest := sha256.Sum256([]byte(token))
 	q := database.New(db)
@@ -49,6 +49,7 @@ func TestAccess(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, roles, 4)
 	testProjects(t, call, db)
+	testUploads(t, handler, token)
 	testProviderSwitch(t, q)
 	require.Equal(t, 204, call("POST", "services/save", `{"name":"Boundary"}`))
 	require.Equal(t, 200, call("GET", "services", ""))
@@ -98,6 +99,8 @@ func TestAccess(t *testing.T) {
 	require.Equal(t, 204, call("POST", "projects", `{"key":"west","site":{"name":"West","service":"Topo","office":2,"client":2,"parcel":"West"}}`))
 	require.Equal(t, 409, call("POST", "visits", `{"work":4,"activity":"Field","crew":[1],"starts":"2026-12-30T07:00","ends":"2026-12-30T08:00","key":"other office"}`))
 	require.Equal(t, 204, call("POST", "stage", `{"id":1,"version":2,"stage":"Hold"}`))
+	require.Equal(t, 403, call("POST", "time", `{"work":1,"day":"2026-12-30","activity":"Travel","minutes":15,"key":"held"}`))
+	require.Equal(t, 204, call("POST", "time", `{"work":1,"day":"2026-12-30","activity":"Travel","minutes":15,"id":1,"version":2}`))
 	require.Equal(t, 403, call("POST", "tasks", `{"work":1,"employee":1,"description":"Extra","due":"2026-12-31","key":"extra"}`))
 	require.Equal(t, 204, call("POST", "tasks/close", `{"work":1,"id":1,"status":"Cancelled"}`))
 	require.Equal(t, 204, call("POST", "visits/status", `{"work":1,"id":1,"status":"Cancelled"}`))
@@ -118,7 +121,7 @@ func TestAccess(t *testing.T) {
 	digest = sha256.Sum256([]byte(token))
 	_, err = q.StartSession(ctx, database.StartSessionParams{Digest: digest[:], Subject: first.Subject})
 	require.NoError(t, err)
-	handler = New(db, auth.Kinde{}, "").Handler
+	handler = New(db, auth.Kinde{}, "", true).Handler
 	require.Equal(t, 503, call("POST", "logout", ""))
 	require.Equal(t, 401, call("GET", "roles", ""))
 }

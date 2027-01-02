@@ -132,9 +132,11 @@ export default function Documents({ job, actor }: { job: Project; actor: Employe
               form.reset();
               setKey(crypto.randomUUID());
               await refetch();
-              setMessage("File uploaded and verified.");
+              setMessage("File uploaded.");
             } catch {
-              setMessage("Upload failed. Check file size, access and storage settings.");
+              setMessage(
+                "Upload failed. Check file type, size, access, scanner and storage settings.",
+              );
             }
           }}
         >
@@ -149,8 +151,8 @@ export default function Documents({ job, actor }: { job: Project; actor: Employe
             </select>
           </label>
           <label>
-            File
-            <input type="file" name="file" required />
+            File (32 MiB maximum)
+            <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.dwg" required />
           </label>
           <button>Upload</button>
         </form>

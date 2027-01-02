@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/TechSolvd/SurveyOS/api/internal/auth"
 	"github.com/TechSolvd/SurveyOS/api/internal/database"
@@ -13,15 +14,22 @@ import (
 )
 
 type server struct {
-	pool      *pgxpool.Pool
-	queries   *database.Queries
-	kinde     auth.Kinde
-	configKey string
+	pool          *pgxpool.Pool
+	queries       *database.Queries
+	kinde         auth.Kinde
+	configKey     string
+	clamAVEnabled bool
 }
 
-func New(pool *pgxpool.Pool, kinde auth.Kinde, key string) *http.Server {
-	s := server{pool: pool, queries: database.New(pool), kinde: kinde, configKey: key}
-	return &http.Server{Addr: "localhost:8080", Handler: http.NewCrossOriginProtection().Handler(Handler(s))}
+func New(pool *pgxpool.Pool, kinde auth.Kinde, key string, clamAVEnabled bool) *http.Server {
+	s := server{pool: pool, queries: database.New(pool), kinde: kinde, configKey: key, clamAVEnabled: clamAVEnabled}
+	return &http.Server{
+		Addr:              "localhost:8080",
+		Handler:           http.NewCrossOriginProtection().Handler(Handler(s)),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       time.Minute,
+		WriteTimeout:      time.Minute,
+	}
 }
 
 func respond(w http.ResponseWriter, value any) {

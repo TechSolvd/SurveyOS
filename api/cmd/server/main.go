@@ -38,7 +38,7 @@ func run() error {
 		}
 		return server.Bootstrap(context.Background(), db, cfg.Bootstrap)
 	}
-	srv := server.New(db, cfg.Kinde, cfg.ConfigKey)
+	srv := server.New(db, cfg.Kinde, cfg.ConfigKey, cfg.ClamAVEnabled)
 	slog.Info("Starting server", "port", 8080)
 	return srv.ListenAndServe()
 }

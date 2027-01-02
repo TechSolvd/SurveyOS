@@ -31,3 +31,16 @@ func TestLoadEmptyDatabaseURL(t *testing.T) {
 	_, err := Load()
 	require.EqualError(t, err, "DATABASE_URL is required")
 }
+
+func TestClamAVEnabled(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/surveyos")
+	for _, value := range []string{"", "true", "false"} {
+		t.Setenv("CLAMAV_ENABLED", value)
+		cfg, err := Load()
+		require.NoError(t, err)
+		require.Equal(t, value != "false", cfg.ClamAVEnabled)
+	}
+	t.Setenv("CLAMAV_ENABLED", "flase")
+	_, err := Load()
+	require.EqualError(t, err, "CLAMAV_ENABLED must be true or false")
+}

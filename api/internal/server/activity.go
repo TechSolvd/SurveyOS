@@ -19,13 +19,15 @@ func activeWork(ctx context.Context, q *database.Queries, e database.CurrentEmpl
 	if err != nil || int(row.Work.ID) != id || !officeAccess(e, int(row.OfficeID)) {
 		return row, false
 	}
-	switch row.Work.Stage {
-	case "Proposal", "Archived", "Completed", "Cancelled":
-		return row, false
-	case "Hold":
-		return row, cancel
+	return row, activeStage(row.Work.Stage) || (cancel && row.Work.Stage == "Hold")
+}
+
+func activeStage(stage string) bool {
+	switch stage {
+	case "Research", "Fieldwork", "Drafting", "Review", "Rework", "Delivery":
+		return true
 	}
-	return row, true
+	return false
 }
 
 func member(ctx context.Context, q *database.Queries, office int32, id int) bool {

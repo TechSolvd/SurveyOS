@@ -35,6 +35,13 @@ In Company Admin, create offices with IANA time zones. Link employees to
 their Kinde IDs, roles and authorized offices. Titles and project assignments
 do not grant access. Use Application Admin for roles and provider settings.
 
+Uploads always enforce the 32 MiB file limit and check the file type.
+By default the API requires a successful scan using `clamdscan` and a running
+ClamAV daemon with current signatures. Set `CLAMAV_ENABLED=false` in Doppler
+to skip scanning for the demo. Set it to `true` to require scanning again.
+Restart the API with the updated Doppler environment after each change.
+The image does not need rebuilding if it already includes `clamdscan`.
+
 For files, provision a private S3-compatible bucket. Block anonymous access
 at the provider. In Application Admin, enter its HTTPS endpoint host, region
 if needed, bucket and credentials. Verify and activate the connection.

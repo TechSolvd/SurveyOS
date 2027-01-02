@@ -73,3 +73,43 @@ test("create a direct job, reverse a partial payment and accept a proposal", asy
   await expect(workspace.getByRole("heading")).toHaveText(original.slice(2));
   await expect(workspace).toContainText("Research since");
 });
+
+test("a session refresh clears work after office or project access changes", async ({ page }) => {
+  await page.clock.install();
+  await page.route("**/api/v1/**", (route) => route.fulfill({ status: 403 }));
+  const employee = {
+    id: 1,
+    name: "Staff",
+    privileged: false,
+    permissions: ["projects"],
+    offices: [1, 2],
+  };
+  await page.route("**/api/v1/session", (route) => route.fulfill({ json: employee }));
+  await page.route("**/api/v1/work", (route) =>
+    route.fulfill({
+      json: {
+        clients: [],
+        offices: [],
+        projects: employee.permissions.includes("projects")
+          ? employee.offices.map((office) => ({
+              id: office,
+              number: String(office),
+              stage: "Research",
+              site: { office, name: "Parcel " + office },
+            }))
+          : [],
+      },
+    }),
+  );
+  await page.goto("/");
+  const board = page.locator("aside");
+  await expect(board).toContainText("Parcel 2");
+  employee.offices = [1];
+  await page.clock.fastForward(60000);
+  await expect(board).not.toContainText("Parcel 2");
+  await expect(board).toContainText("Parcel 1");
+  employee.permissions = [];
+  await page.clock.fastForward(60000);
+  await expect(page.getByLabel("Search work")).toBeVisible();
+  await expect(board).toBeEmpty();
+});

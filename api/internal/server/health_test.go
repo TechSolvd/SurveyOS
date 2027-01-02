@@ -14,7 +14,7 @@ func TestHealth(t *testing.T) {
 	request := httptest.NewRequest(http.MethodGet, "/health", nil)
 	response := httptest.NewRecorder()
 
-	New(nil, auth.Kinde{}, "").Handler.ServeHTTP(response, request)
+	New(nil, auth.Kinde{}, "", true).Handler.ServeHTTP(response, request)
 
 	require.Equal(t, http.StatusOK, response.Code)
 	require.Equal(t, "text/plain", response.Header().Get("Content-Type"))

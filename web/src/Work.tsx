@@ -85,7 +85,7 @@ export default function Work({ actor }: { actor: EmployeeSession }) {
     void cache.invalidateQueries({ queryKey: getBillingProjectsQueryKey() });
   }
   const job = board.projects.find((p) => p.id === selected);
-  const progress = dashboard.data?.data.progress.find((p) => p.work === selected);
+  const progress = dashboard.data?.data?.progress?.find((p) => p.work === selected);
   function open(id: number) {
     setSelected(id);
     if (board.projects.find((p) => p.id === id)?.number)
@@ -127,8 +127,8 @@ export default function Work({ actor }: { actor: EmployeeSession }) {
       )}
       <h2 id="work">Work board</h2>
       <datalist id="services">
-        {services.data?.data.services
-          .filter((s) => s.active)
+        {services.data?.data?.services
+          ?.filter((s) => s.active)
           .map((s) => (
             <option key={s.id} value={s.name} />
           ))}

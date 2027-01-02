@@ -260,6 +260,7 @@ export default function Activity({
             </p>
           ))}
           <form
+            hidden={!active && !edit}
             key={edit?.id ?? 0}
             onSubmit={async (event) => {
               event.preventDefault();

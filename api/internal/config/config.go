@@ -10,16 +10,25 @@ import (
 )
 
 type Config struct {
-	DatabaseURL string
-	ConfigKey   string
-	Kinde       auth.Kinde
-	Bootstrap   database.BootstrapParams
+	DatabaseURL   string
+	ConfigKey     string
+	ClamAVEnabled bool
+	Kinde         auth.Kinde
+	Bootstrap     database.BootstrapParams
 }
 
 func Load() (Config, error) {
 	cfg := Config{DatabaseURL: os.Getenv("DATABASE_URL")}
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL is required")
+	}
+	switch os.Getenv("CLAMAV_ENABLED") {
+	case "", "true":
+		cfg.ClamAVEnabled = true
+	case "false":
+		cfg.ClamAVEnabled = false
+	default:
+		return Config{}, errors.New("CLAMAV_ENABLED must be true or false")
 	}
 	cfg.ConfigKey = os.Getenv("CONFIG_KEY")
 	cfg.Kinde = auth.Kinde{

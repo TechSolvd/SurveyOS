@@ -36,6 +36,10 @@ func (s server) RecordTime(w http.ResponseWriter, r *http.Request) {
 	t.Employee = int(e.ID)
 	var id int32
 	if t.Id == 0 {
+		if !activeStage(row.Work.Stage) {
+			http.Error(w, "New time requires active work", http.StatusForbidden)
+			return
+		}
 		if !reserve(ctx, q, e.ID, "time", t.Key) {
 			http.Error(w, "Duplicate time entry", http.StatusConflict)
 			return
