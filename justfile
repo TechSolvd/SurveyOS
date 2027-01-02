@@ -84,3 +84,7 @@ web-build:
 # Browser integration tests
 web-e2e:
   cd web && vp run test:e2e
+
+# Vultr staging. Run on the host with the surveyos/stg Doppler service token.
+deploy action slot="":
+  doppler run --project surveyos --config stg -- bash deploy/rollout.sh {{quote(action)}} {{quote(slot)}}

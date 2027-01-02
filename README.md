@@ -3,6 +3,83 @@
 SurveyOS is GeoNexa's employee application for managing land surveying work.
 The React frontend calls one Go API backed by PostgreSQL 19.
 
+## Vultr demo
+
+The demo runs at `https://surveyos.techsolvd.com`. Traefik serves HTTPS and
+routes requests to one SurveyOS container in the active slot. Go serves the
+compiled React frontend and API. Blue and green share the PostgreSQL 19
+volume and optional shared ClamAV service. Switching slots leaves data in place.
+
+### Prepare the host once
+
+- Point `surveyos.techsolvd.com` at the Vultr Linux x86-64 host. Allow public
+  TCP ports 80 and 443 and restrict SSH to administrators. Keep 5432 private.
+- Install Docker Engine with Compose v2.24+ or v5, Bash, curl, flock, Just,
+  Doppler CLI and Git with SHA-256 support. Use a clean checkout of `main`.
+  Run `sudo install -d -o "$(id -u)" -g "$(id -g)" /var/lib/surveyos /var/lib/surveyos/routes`
+  as the deployment user. This directory persists across releases.
+- Sign in to `ghcr.io` with read access to the private SurveyOS package. Give
+  the deployment user a Doppler service token scoped to `surveyos/stg`.
+  Keep credentials outside Git. Run all commands from the repository root.
+- In Doppler set `ACME_EMAIL` for Let's Encrypt, `PGPASSWORD`, a persistent
+  32-byte `CONFIG_KEY`, `KINDE_ISSUER`, `KINDE_CLIENT_ID`, `KINDE_CLIENT_SECRET`
+  and `KINDE_CALLBACK_URL`. Compose targets the internal `db` service for
+  both Goose and the API. Keep the existing local database URLs unchanged.
+- In Kinde use a back-end web application and enforce MFA there.
+
+| Kinde setting | Value |
+| --- | --- |
+| Application login URI | `https://surveyos.techsolvd.com/api/v1/login` |
+| Allowed callback URL and Doppler `KINDE_CALLBACK_URL` | `https://surveyos.techsolvd.com/api/v1/callback` |
+| Allowed logout redirect URL | `https://surveyos.techsolvd.com/` |
+
+### Publish and launch
+
+Pull requests to `main` test the application image and the blue/green switch. After
+merging, run **Actions → SurveyOS image → Run workflow** on `main`. The
+workflow publishes one tested image to `ghcr.io/techsolvd/surveyos` tagged with the
+full commit SHA. Traffic changes only on the host.
+
+On the first deployment, use an empty database. Set the four temporary
+`BOOTSTRAP_*` values described below. Verify the checked-out commit matches
+the successful publish run.
+
+```sh
+git pull --ff-only origin main
+git rev-parse HEAD
+just deploy infra
+just deploy pull
+just deploy migrate
+just deploy bootstrap
+```
+
+Remove the four bootstrap values from Doppler. Then run
+
+```sh
+just deploy stage blue
+just deploy switch blue
+just deploy status
+```
+
+Check sign-in, work board access and sign-out in a browser. Test uploads if
+storage is configured. For logs use `docker logs surveyos-blue` or
+`docker logs surveyos-green` for the active slot.
+
+### Updates and rollback
+
+After publishing the next commit, update the host checkout as above. With
+blue active, use `just deploy pull`. Back up PostgreSQL before running
+`just deploy migrate` and confirm migrations support both releases. Then run
+`just deploy stage green`. Check its status before `just deploy switch green`.
+Reverse the colors for the following release.
+
+The switch checks the candidate container and the database, replaces the Traefik
+route atomically and verifies HTTPS for the page and API. If verification
+fails it restores the previous route. To roll back manually while the prior
+slot is still running, use `just deploy switch blue`. This does not undo
+migrations. Keep the previous slot intact until the new release is accepted.
+Never remove the PostgreSQL volume.
+
 ## Local development
 
 Run `nix develop` at the repository root. Install frontend packages with
@@ -39,8 +116,9 @@ Uploads always enforce the 32 MiB file limit and check the file type.
 By default the API requires a successful scan using `clamdscan` and a running
 ClamAV daemon with current signatures. Set `CLAMAV_ENABLED=false` in Doppler
 to skip scanning for the demo. Set it to `true` to require scanning again.
-Restart the API with the updated Doppler environment after each change.
-The image does not need rebuilding if it already includes `clamdscan`.
+On Vultr, run `just deploy infra` to start the scanner when enabling it.
+Stage and switch the inactive slot to load updated Doppler settings.
+The API image includes `clamdscan`, so no rebuild is needed.
 
 For files, provision a private S3-compatible bucket. Block anonymous access
 at the provider. In Application Admin, enter its HTTPS endpoint host, region

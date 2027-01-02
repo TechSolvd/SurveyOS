@@ -1,0 +1,21 @@
+# Active slot: SLOT
+http:
+  routers:
+    app:
+      rule: "Host(`surveyos.techsolvd.com`)"
+      entryPoints: [https]
+      service: app
+      middlewares: [slot]
+      tls: { certResolver: le }
+  middlewares:
+    slot:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        customResponseHeaders:
+          X-SurveyOS-Slot: SLOT
+  services:
+    app:
+      loadBalancer:
+        servers:
+          - url: http://surveyos-SLOT:8080

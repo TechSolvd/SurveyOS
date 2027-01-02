@@ -1,0 +1,33 @@
+services:
+  app:
+    image: ghcr.io/techsolvd/surveyos:${RELEASE:?Missing release}
+    container_name: surveyos-${SLOT:?Missing slot}
+    restart: unless-stopped
+    environment:
+      HTTP_ADDR: ":8080"
+      DATABASE_URL: postgres://surveyos@db:5432/surveyos?sslmode=disable
+      PGPASSWORD: ${PGPASSWORD:?Missing database password}
+      CONFIG_KEY: ${CONFIG_KEY:?Missing config key}
+      KINDE_ISSUER: ${KINDE_ISSUER:?Missing Kinde issuer}
+      KINDE_CLIENT_ID: ${KINDE_CLIENT_ID:?Missing Kinde client}
+      KINDE_CLIENT_SECRET: ${KINDE_CLIENT_SECRET:?Missing Kinde secret}
+      KINDE_CALLBACK_URL: ${KINDE_CALLBACK_URL:?Missing callback}
+      CLAMAV_ENABLED: ${CLAMAV_ENABLED:-true}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS http://127.0.0.1:8080/health | grep -qx OK &&
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'id="root"'
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [edge, db]
+
+networks:
+  edge:
+    external: true
+    name: surveyos_edge
+  db:
+    external: true
+    name: surveyos_default

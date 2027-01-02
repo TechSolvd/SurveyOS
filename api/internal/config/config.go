@@ -11,6 +11,7 @@ import (
 
 type Config struct {
 	DatabaseURL   string
+	HTTPAddr      string
 	ConfigKey     string
 	ClamAVEnabled bool
 	Kinde         auth.Kinde
@@ -21,6 +22,10 @@ func Load() (Config, error) {
 	cfg := Config{DatabaseURL: os.Getenv("DATABASE_URL")}
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL is required")
+	}
+	cfg.HTTPAddr = os.Getenv("HTTP_ADDR")
+	if cfg.HTTPAddr != "" && cfg.HTTPAddr != ":8080" {
+		return Config{}, errors.New("HTTP_ADDR must be :8080 or unset")
 	}
 	switch os.Getenv("CLAMAV_ENABLED") {
 	case "", "true":
