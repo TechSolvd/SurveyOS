@@ -3,4 +3,7 @@ dist/
 .env
 test-results/
 api/surveyos
-api/server
+/api/api
+/web/playwright-report/
+/web/blob-report/
+/web/coverage/

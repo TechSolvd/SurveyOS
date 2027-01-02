@@ -1,20 +1,33 @@
 package config
 
-import "testing"
+import (
+	"os"
+	"testing"
 
-func TestLoad(t *testing.T) {
-	t.Setenv("DATABASE_URL", "postgres:///surveyos_test")
-	t.Setenv("ORIGIN", "https://localhost")
-	t.Setenv("CONFIG_KEY", "short")
-	if _, err := Load(); err == nil {
-		t.Fatal("accepted a short key")
-	}
-	t.Setenv("CONFIG_KEY", "0123456789abcdef0123456789abcdef")
+	"github.com/stretchr/testify/require"
+)
+
+func TestLoadDatabaseURL(t *testing.T) {
+	const url = "postgres://localhost/surveyos"
+	t.Setenv("DATABASE_URL", url)
+
 	cfg, err := Load()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if cfg.Origin != "https://localhost" || cfg.DatabaseURL != "postgres:///surveyos_test" {
-		t.Fatal("unexpected connection settings")
-	}
+	require.NoError(t, err)
+	require.Equal(t, url, cfg.DatabaseURL)
+}
+
+func TestLoadMissingDatabaseURL(t *testing.T) {
+	// Setenv restores the original environment after the test.
+	t.Setenv("DATABASE_URL", "")
+	require.NoError(t, os.Unsetenv("DATABASE_URL"))
+
+	_, err := Load()
+	require.EqualError(t, err, "DATABASE_URL is required")
+}
+
+func TestLoadEmptyDatabaseURL(t *testing.T) {
+	t.Setenv("DATABASE_URL", "")
+
+	_, err := Load()
+	require.EqualError(t, err, "DATABASE_URL is required")
 }

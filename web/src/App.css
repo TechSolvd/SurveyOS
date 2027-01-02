@@ -1,82 +1,132 @@
-@reference "./index.css";
-.shell {
-  @apply min-h-screen md:grid md:grid-cols-[14rem_minmax(0,1fr)];
-}
-aside {
-  @apply flex flex-wrap md:flex-col gap-4 bg-slate-900 text-white px-4 py-6;
-}
-aside strong {
-  @apply text-2xl tracking-tight font-semibold px-2;
-}
-aside nav {
-  @apply flex-1 md:flex-col;
-}
-aside a,
-aside button {
-  @apply text-left rounded-md text-slate-200 hover:bg-slate-800 hover:no-underline px-3 py-2;
-}
-aside a[aria-current="page"] {
-  @apply text-white bg-teal-800;
-}
 main {
-  @apply w-full max-w-6xl px-5 py-6 md:px-10 mx-auto;
+  max-width: 70rem;
+  margin: auto;
+  padding: 2rem;
 }
 header,
-nav,
-footer {
-  @apply flex gap-2 flex-wrap;
+nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 header {
-  @apply justify-between border-b border-slate-200 mb-7 pb-4 text-sm text-slate-600;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
 }
-article,
-form,
-details {
-  @apply bg-white border border-slate-200 rounded-xl p-5 my-3;
-}
-summary {
-  @apply font-semibold;
-}
-form {
-  @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-end;
-}
-footer,
-fieldset,
-form p {
-  @apply col-span-full;
-}
-footer {
-  @apply items-center text-sm mt-2;
-}
-label,
+h1,
+h2,
 legend {
-  @apply block text-sm font-medium text-slate-700;
+  font-weight: 600;
+  margin-block: 1rem;
+}
+h1 {
+  margin-right: auto;
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+button,
+a {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+fieldset {
+  padding: 1rem;
+  border: 1px solid var(--border);
 }
 input:not([type="checkbox"]),
+select {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+label {
+  display: block;
+  margin-block: 0.5rem;
+}
+.permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin-block: 1rem;
+}
+:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.75rem 0;
+}
+.permissions input:not([type="checkbox"]),
+textarea {
+  display: block;
+  width: 95%;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) 2fr;
+  gap: 2rem;
+}
+aside button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0.3rem 0;
+}
+label:first-letter {
+  text-transform: uppercase;
+}
+@media (max-width: 44rem) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+nav[aria-label] {
+  margin: 1rem 0;
+  gap: 0.5rem;
+}
+nav[aria-label] a {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+button:hover,
+a:hover {
+  text-decoration: underline;
+}
+details {
+  border-block-start: 1px solid var(--border);
+  margin-block: 0.75rem;
+  padding-inline: 0.5rem;
+}
+details[open] > summary {
+  color: var(--primary);
+}
+section,
+article,
+fieldset {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+input,
 select,
 textarea {
-  @apply block w-full border border-slate-300 rounded-md p-2 bg-white mt-1;
+  max-width: 100%;
 }
-input[type="checkbox"] {
-  @apply mr-2 accent-teal-700;
+aside {
+  max-height: 70vh;
+  overflow: auto;
 }
-fieldset label {
-  @apply inline-block py-2 mr-5;
+:target {
+  scroll-margin-top: 1rem;
 }
-.action,
-main nav button {
-  @apply rounded-md px-4 py-2 text-sm font-medium;
-}
-.primary {
-  @apply text-white bg-teal-800 hover:bg-teal-900;
-}
-.outline-action,
-main nav button {
-  @apply border border-slate-300 bg-white hover:bg-slate-100;
-}
-main nav button[aria-pressed="true"] {
-  @apply bg-teal-50 border-teal-700;
-}
-article p {
-  @apply text-sm mt-2 text-slate-700;
+p {
+  margin-block: 0.6rem;
 }
