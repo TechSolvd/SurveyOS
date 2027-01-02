@@ -32,8 +32,18 @@ paths:
     post:
       operationId: logout
       responses:
-        "204":
-          description: Success
+        "303":
+          description: SurveyOS session ended. Continue to Kinde in the browser.
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+                format: uri
+        "500":
+          description: SurveyOS sign-out failed
+        "503":
+          description: SurveyOS session ended but Kinde sign-out is unavailable
   /api/v1/session:
     get:
       operationId: session

@@ -1102,16 +1102,25 @@ export function useCallback<TData = Awaited<ReturnType<typeof callback>>, TError
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export type logoutResponse204 = {
+export type logoutResponse303 = {
   data: void;
-  status: 204;
+  status: 303;
 };
 
-export type logoutResponseSuccess = logoutResponse204 & {
+export type logoutResponse500 = {
+  data: void;
+  status: 500;
+};
+
+export type logoutResponse503 = {
+  data: void;
+  status: 503;
+};
+export type logoutResponseError = (logoutResponse303 | logoutResponse500 | logoutResponse503) & {
   headers: Headers;
 };
 
-export type logoutResponse = logoutResponseSuccess;
+export type logoutResponse = logoutResponseError;
 
 export const getLogoutUrl = () => {
   return `/api/v1/logout`;
@@ -1125,13 +1134,13 @@ export const logout = async (options?: RequestInit): Promise<logoutResponse> => 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: logoutResponse["data"] = body ? JSON.parse(body) : undefined;
+  const data: logoutResponse["data"] = body ? JSON.parse(body) : {};
   return { data, status: res.status, headers: res.headers } as logoutResponse;
 };
 
 export const getLogoutMutationKey = () => ["logout"] as const;
 
-export const getLogoutMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getLogoutMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext>;
   fetch?: RequestInit;
 }): UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext> => {
@@ -1151,9 +1160,9 @@ export const getLogoutMutationOptions = <TError = unknown, TContext = unknown>(o
 
 export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>;
 
-export type LogoutMutationError = unknown;
+export type LogoutMutationError = void;
 
-export const useLogout = <TError = unknown, TContext = unknown>(
+export const useLogout = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext>;
     fetch?: RequestInit;

@@ -1,14 +1,12 @@
-import { useState } from "react";
 import { Accounting } from "./Billing";
 import Work from "./Work";
 import Company from "./Company";
-import { getLoginUrl, logout, useSession } from "./api.gen";
+import { getLoginUrl, getLogoutUrl, useSession } from "./api.gen";
 import Roles from "./Roles";
 import "./App.css";
 
 export default function App() {
   const session = useSession({ query: { retry: false, refetchInterval: 60000 } });
-  const [error, setError] = useState("");
   if (session.isPending) return <main>Loading SurveyOS…</main>;
   if (session.data?.status !== 200 || session.error)
     return (
@@ -27,21 +25,10 @@ export default function App() {
       <header>
         <h1>SurveyOS</h1>
         <span>{employee.name}</span>
-        <button
-          onClick={async () => {
-            try {
-              const response = await logout();
-              if (response.status !== 204) throw new Error();
-              location.reload();
-            } catch {
-              setError("Sign-out failed. Please retry.");
-            }
-          }}
-        >
-          Sign out
-        </button>
+        <form action={getLogoutUrl()} method="post">
+          <button type="submit">Sign out</button>
+        </form>
       </header>
-      <p role="alert">{error}</p>
       <nav aria-label="Employee navigation">
         <a href="#work">Work board</a>
         {can("scheduling") && <a href="#schedule">Schedule</a>}

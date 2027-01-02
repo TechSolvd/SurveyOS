@@ -110,7 +110,18 @@ func (s server) Logout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cookie(w, "__Host-session", "", -1)
-	w.WriteHeader(http.StatusNoContent)
+	const unavailable = "Signed out of SurveyOS. Kinde sign-out unavailable."
+	k, _, err := s.identity(r.Context())
+	if err != nil {
+		http.Error(w, unavailable, http.StatusServiceUnavailable)
+		return
+	}
+	target, err := k.LogoutURL()
+	if err != nil {
+		http.Error(w, unavailable, http.StatusServiceUnavailable)
+		return
+	}
+	http.Redirect(w, r, target, http.StatusSeeOther)
 }
 
 // Read effective permissions on each request so role changes apply to open sessions.

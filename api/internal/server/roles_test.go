@@ -27,7 +27,8 @@ func TestAccess(t *testing.T) {
 	first := database.BootstrapParams{Subject: "synthetic", Name: "Test administrator", Initials: "TA", Email: "test@example.invalid"}
 	require.NoError(t, Bootstrap(ctx, db, first))
 	require.Error(t, Bootstrap(ctx, db, first))
-	handler := New(db, auth.Kinde{}, "").Handler
+	kinde := auth.Kinde{Issuer: "https://id.example.invalid", ClientID: "test", Secret: "synthetic", Callback: "https://app.example.invalid/api/v1/callback"}
+	handler := New(db, kinde, "").Handler
 	token := rand.Text()
 	digest := sha256.Sum256([]byte(token))
 	q := database.New(db)
@@ -102,6 +103,22 @@ func TestAccess(t *testing.T) {
 	require.Equal(t, 204, call("POST", "visits/status", `{"work":1,"id":1,"status":"Cancelled"}`))
 	require.Equal(t, 204, call("POST", "stage", `{"id":1,"version":3,"stage":"Research"}`))
 	testConcurrentWork(t, handler, q)
-	require.Equal(t, 204, call("POST", "logout", ""))
+	r := httptest.NewRequest("POST", "/api/v1/logout?redirect=https://other.invalid", nil)
+	r.AddCookie(&http.Cookie{Name: "__Host-session", Value: token})
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	require.Equal(t, http.StatusSeeOther, w.Code)
+	require.Equal(t, "https://id.example.invalid/logout?redirect=https%3A%2F%2Fapp.example.invalid%2F", w.Header().Get("Location"))
+	cookies := w.Result().Cookies()
+	require.Len(t, cookies, 1)
+	require.Equal(t, "__Host-session", cookies[0].Name)
+	require.Negative(t, cookies[0].MaxAge)
+	require.Equal(t, 401, call("GET", "roles", ""))
+
+	digest = sha256.Sum256([]byte(token))
+	_, err = q.StartSession(ctx, database.StartSessionParams{Digest: digest[:], Subject: first.Subject})
+	require.NoError(t, err)
+	handler = New(db, auth.Kinde{}, "").Handler
+	require.Equal(t, 503, call("POST", "logout", ""))
 	require.Equal(t, 401, call("GET", "roles", ""))
 }

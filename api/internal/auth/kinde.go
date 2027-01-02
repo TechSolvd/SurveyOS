@@ -16,9 +16,9 @@ type Kinde struct {
 	Issuer, ClientID, Secret, Callback string
 }
 
-func (k Kinde) client(ctx context.Context) (*oidc.Provider, *oauth2.Config, error) {
+func (k Kinde) urls() (*url.URL, *url.URL, error) {
 	u, err := url.Parse(k.Issuer)
-	if err != nil || u.Scheme != "https" || u.Host == "" || k.ClientID == "" || k.Secret == "" || k.Callback == "" {
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || k.ClientID == "" || k.Secret == "" || k.Callback == "" {
 		return nil, nil, errors.New("missing or invalid Kinde configuration")
 	}
 	callback, err := url.Parse(k.Callback)
@@ -29,6 +29,24 @@ func (k Kinde) client(ctx context.Context) (*oidc.Provider, *oauth2.Config, erro
 	local := callback.Scheme == "http" && (callback.Hostname() == "localhost" || callback.Hostname() == "127.0.0.1")
 	if callback.Scheme != "https" && !local {
 		return nil, nil, errors.New("Kinde callback requires HTTPS")
+	}
+	return u, callback, nil
+}
+
+func (k Kinde) LogoutURL() (string, error) {
+	issuer, callback, err := k.urls()
+	if err != nil {
+		return "", err
+	}
+	home := callback.ResolveReference(&url.URL{Path: "/"})
+	logout := issuer.ResolveReference(&url.URL{Path: "/logout"})
+	logout.RawQuery = url.Values{"redirect": {home.String()}}.Encode()
+	return logout.String(), nil
+}
+
+func (k Kinde) client(ctx context.Context) (*oidc.Provider, *oauth2.Config, error) {
+	if _, _, err := k.urls(); err != nil {
+		return nil, nil, err
 	}
 	provider, err := oidc.NewProvider(ctx, k.Issuer)
 	if err != nil {
