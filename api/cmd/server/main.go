@@ -39,6 +39,9 @@ func run() error {
 		return server.Bootstrap(context.Background(), db, cfg.Bootstrap)
 	}
 	srv := server.New(db, cfg.Kinde, cfg.ConfigKey, cfg.ClamAVEnabled)
-	slog.Info("Starting server", "port", 8080)
+	if cfg.HTTPAddr != "" {
+		srv.Addr = cfg.HTTPAddr
+	}
+	slog.Info("Starting server", "address", srv.Addr)
 	return srv.ListenAndServe()
 }

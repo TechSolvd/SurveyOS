@@ -44,3 +44,16 @@ func TestClamAVEnabled(t *testing.T) {
 	_, err := Load()
 	require.EqualError(t, err, "CLAMAV_ENABLED must be true or false")
 }
+
+func TestHTTPAddr(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/surveyos")
+	for _, addr := range []string{"", ":8080"} {
+		t.Setenv("HTTP_ADDR", addr)
+		cfg, err := Load()
+		require.NoError(t, err)
+		require.Equal(t, addr, cfg.HTTPAddr)
+	}
+	t.Setenv("HTTP_ADDR", ":5432")
+	_, err := Load()
+	require.Error(t, err)
+}

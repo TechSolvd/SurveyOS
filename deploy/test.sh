@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Run on a fresh GitHub runner with no access to the Vultr host or Doppler.
+set -euo pipefail
+[[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]] || exit 1
+cd "$(dirname "$0")/.."
+RELEASE=$(git rev-parse HEAD)
+export RELEASE
+for service in api web; do
+  docker build --label "org.opencontainers.image.source=https://github.com/TechSolvd/SurveyOS" \
+    --label "org.opencontainers.image.revision=$RELEASE" \
+    -t "ghcr.io/techsolvd/surveyos-$service:$RELEASE" "$service"
+done
+
+export ACME_EMAIL=test@example.invalid KINDE_ISSUER=https://example.invalid
+export KINDE_CLIENT_ID=test KINDE_CLIENT_SECRET=test CLAMAV_ENABLED=false
+export KINDE_CALLBACK_URL=https://surveyos.techsolvd.com/api/v1/callback
+PGPASSWORD=$(openssl rand -hex 24)
+CONFIG_KEY=$(openssl rand -hex 16)
+export PGPASSWORD CONFIG_KEY
+
+sudo install -d -o "$(id -u)" -g "$(id -g)" /var/lib/surveyos/routes
+docker compose -p surveyos -f api/compose.yaml -f deploy/edge.yaml up -d --wait db
+docker network inspect surveyos_edge >/dev/null 2>&1 || docker network create surveyos_edge
+
+# Exercise HTTPS locally without contacting Let's Encrypt or the public host.
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=surveyos.techsolvd.com \
+  -addext subjectAltName=DNS:surveyos.techsolvd.com \
+  -keyout "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/cert.pem"
+export CURL_CA_BUNDLE="$RUNNER_TEMP/cert.pem"
+sed -i 's/tls: { certResolver: le }/tls: {}/' deploy/route.yaml
+cat > /var/lib/surveyos/routes/tls.yaml <<'YAML'
+tls:
+  certificates:
+    - certFile: /cert.pem
+      keyFile: /key.pem
+YAML
+docker run -d --network surveyos_edge -p 127.0.0.1:443:443 \
+  -v /var/lib/surveyos/routes:/routes:ro -v "$RUNNER_TEMP/key.pem:/key.pem:ro" \
+  -v "$RUNNER_TEMP/cert.pem:/cert.pem:ro" traefik:v3 \
+  --entrypoints.https.address=:443 --providers.file.directory=/routes --providers.file.watch=true
+bash deploy/rollout.sh migrate
+BOOTSTRAP_SUBJECT=demo BOOTSTRAP_NAME=Demo BOOTSTRAP_INITIALS=DE BOOTSTRAP_EMAIL=test@example.invalid \
+  bash deploy/rollout.sh bootstrap
+bash deploy/rollout.sh stage blue
+bash deploy/rollout.sh switch blue
+if bash deploy/rollout.sh stage blue; then
+  echo "Active slot was overwritten" >&2
+  exit 1
+fi
+bash deploy/rollout.sh stage green
+bash deploy/rollout.sh switch green
+bash deploy/rollout.sh switch blue

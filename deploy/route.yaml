@@ -1,0 +1,29 @@
+# Active slot: SLOT
+http:
+  routers:
+    web:
+      rule: "Host(`surveyos.techsolvd.com`)"
+      entryPoints: [https]
+      service: web
+      middlewares: [slot]
+      tls: { certResolver: le }
+    api:
+      rule: "Host(`surveyos.techsolvd.com`) && (PathPrefix(`/api/`) || Path(`/health`))"
+      entryPoints: [https]
+      service: api
+      middlewares: [slot]
+      tls: { certResolver: le }
+  middlewares:
+    slot:
+      headers:
+        customResponseHeaders:
+          X-SurveyOS-Slot: SLOT
+  services:
+    api:
+      loadBalancer:
+        servers:
+          - url: http://surveyos-SLOT-api:8080
+    web:
+      loadBalancer:
+        servers:
+          - url: http://surveyos-SLOT-web:8080

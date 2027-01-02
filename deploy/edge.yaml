@@ -1,0 +1,43 @@
+# Overlay for api/compose.yaml. Keep the existing surveyos_postgres volume.
+services:
+  db:
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "surveyos", "-d", "surveyos", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  traefik:
+    image: traefik:v3
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command:
+      - --entrypoints.http.address=:80
+      - --entrypoints.http.http.redirections.entrypoint.to=https
+      - --entrypoints.http.http.redirections.entrypoint.scheme=https
+      - --entrypoints.https.address=:443
+      - --entrypoints.https.transport.respondingtimeouts.readtimeout=75s
+      - --providers.file.directory=/routes
+      - --providers.file.watch=true
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=http
+      - --certificatesresolvers.le.acme.storage=/certs/acme.json
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?Set ACME_EMAIL}
+    volumes:
+      - /var/lib/surveyos/routes:/routes:ro
+      - certs:/certs
+    networks: [edge]
+
+  scanner:
+    image: clamav/clamav:stable
+    profiles: [scan]
+    restart: unless-stopped
+    volumes:
+      - signatures:/var/lib/clamav
+
+networks:
+  edge:
+
+volumes:
+  certs:
+  signatures:
