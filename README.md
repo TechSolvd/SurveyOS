@@ -16,7 +16,7 @@ volume and optional shared ClamAV service. Switching slots leaves data in place.
   TCP ports 80 and 443 and restrict SSH to administrators. Keep 5432 private.
 - Install Docker Engine with Compose v2.24+ or v5, Bash, curl, flock, Just,
   Doppler CLI and Git with SHA-256 support. Use a clean checkout of `main`.
-  Run `sudo install -d -o "$(id -u)" -g "$(id -g)" /var/lib/surveyos/routes`
+  Run `sudo install -d -o "$(id -u)" -g "$(id -g)" /var/lib/surveyos /var/lib/surveyos/routes`
   as the deployment user. This directory persists across releases.
 - Sign in to `ghcr.io` with read access to the two private packages. Give
   the deployment user a Doppler service token scoped to `surveyos/stg`.

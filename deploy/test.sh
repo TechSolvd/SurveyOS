@@ -18,7 +18,7 @@ PGPASSWORD=$(openssl rand -hex 24)
 CONFIG_KEY=$(openssl rand -hex 16)
 export PGPASSWORD CONFIG_KEY
 
-sudo install -d -o "$(id -u)" -g "$(id -g)" /var/lib/surveyos/routes
+sudo install -d -o "$(id -u)" -g "$(id -g)" /var/lib/surveyos /var/lib/surveyos/routes
 docker compose -p surveyos -f api/compose.yaml -f deploy/edge.yaml up -d --wait db
 docker network inspect surveyos_edge >/dev/null 2>&1 || docker network create surveyos_edge
 
